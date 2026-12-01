@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-navy-950 text-slate-200 antialiased;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.08), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(139, 92, 246, 0.1), transparent 40%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-white/10 bg-navy-900/70 p-6 backdrop-blur; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-glow to-violet-glow
+      px-5 py-2.5 font-semibold text-navy-950 transition hover:opacity-90 focus:outline-none
+      focus-visible:ring-2 focus-visible:ring-cyan-glow focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950
+      disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-xl border border-white/15 px-5 py-2.5 font-medium
+      text-slate-200 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/15 bg-navy-800 px-4 py-2.5 text-slate-100 placeholder-slate-500
+      focus:border-cyan-glow focus:outline-none focus:ring-1 focus:ring-cyan-glow;
+  }
+}
