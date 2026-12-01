@@ -16,6 +16,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           <NavLink to="/dashboard" className={link}>Dashboard</NavLink>
           <NavLink to="/scan" className={link}>Scanner</NavLink>
           <NavLink to="/history" className={link}>History</NavLink>
+          <NavLink to="/chains" className={link}>Chains</NavLink>
+          <NavLink to="/identity" className={link}>Identity</NavLink>
+          <NavLink to="/privacy" className={link}>Privacy</NavLink>
+          {user?.role === "admin" && <NavLink to="/admin" className={link}>Admin</NavLink>}
         </nav>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-slate-400 sm:inline">{user?.full_name}</span>

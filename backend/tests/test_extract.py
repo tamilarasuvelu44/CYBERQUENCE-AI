@@ -107,3 +107,54 @@ def test_qr_code_contents_are_decoded():
     qr = cv2.resize(cv2.copyMakeBorder(qr, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255), None, fx=6, fy=6,
                     interpolation=cv2.INTER_NEAREST)
     assert images.read_qr(cv2.cvtColor(qr, cv2.COLOR_GRAY2RGB)) == ["http://192.168.1.5/login"]
+
+
+def make_docx(paragraphs, macro=False) -> bytes:
+    import zipfile
+    from docx import Document
+    d = Document()
+    for p in paragraphs:
+        d.add_paragraph(p)
+    buf = io.BytesIO()
+    d.save(buf)
+    if macro:
+        src = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as z:
+            for n in src.namelist():
+                z.writestr(n, src.read(n))
+            z.writestr("word/vbaProject.bin", b"x")
+        return out.getvalue()
+    return buf.getvalue()
+
+
+def test_docx_text_extraction_and_macro_flag():
+    from app.modules.multiscan.extract import documents
+    ok = documents.extract_docx(make_docx(["Pay registration fee now", "Second line"]))
+    assert "registration fee" in ok["text"] and ok["flags"] == []
+    assert documents.extract_docx(make_docx(["hello"], macro=True))["flags"] == ["docx_macros"]
+
+
+def test_document_validation_and_txt():
+    from app.modules.multiscan.extract import documents
+    assert validate_upload(make_docx(["hi"]), "document").fmt == "docx"
+    assert validate_upload("Hello தமிழ் text".encode("utf-8"), "document").fmt == "txt"
+    for bad in (png_bytes(), make_pdf("x"), b"MZ\x90\x00\x00\x00" + b"\x00" * 50):
+        with pytest.raises(UploadError):
+            validate_upload(bad, "document")
+    assert documents.extract_txt(b"Share the OTP now")["text"] == "Share the OTP now"
+
+
+def test_not_a_word_zip_and_zip_bomb_are_refused(monkeypatch):
+    import zipfile
+    from app.modules.multiscan.extract import documents
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("hello.txt", "x")
+    with pytest.raises(UploadError) as e:
+        documents.extract_docx(buf.getvalue())
+    assert e.value.status == 415
+    monkeypatch.setattr(documents, "MAX_UNCOMPRESSED", 10)
+    with pytest.raises(UploadError) as e:
+        documents.extract_docx(make_docx(["some text"]))
+    assert e.value.status == 413

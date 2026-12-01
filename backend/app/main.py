@@ -1,49 +1,115 @@
+import asyncio
+import logging
+import time
+import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy import text
 
 from .config import settings
-from .database import Base, engine
+from .database import Base, SessionLocal, engine
 from .limiter import limiter
-from .routers import analyze, auth, extract
+from .logging_config import setup_logging
+from .maintenance import purge_loop
+from .routers import account, admin, analyze, auth, dashboard, extract, identity, privacy, reports, threatchain
+
+setup_logging(settings.log_level)
+settings.check_production_ready()
+log = logging.getLogger("cyberquence.http")
+
+API_CSP = "default-src 'none'; frame-ancestors 'none'"
+APP_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+           "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)  # Phase 1 only; Alembic migrations come later
+    if settings.create_tables:
+        Base.metadata.create_all(bind=engine)  # development convenience; production uses `alembic upgrade head`
+    task = asyncio.create_task(purge_loop())
     yield
+    task.cancel()
 
 
-app = FastAPI(title="CYBERQUENCE AI", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="CYBERQUENCE AI", version="0.8.0", lifespan=lifespan,
+              docs_url=None if settings.is_prod else "/docs", redoc_url=None, openapi_url=None if settings.is_prod else "/openapi.json")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_list,
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
-)
+if settings.is_prod:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.host_list)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"])
 
 
 @app.middleware("http")
-async def security_headers(request: Request, call_next):
-    response = await call_next(request)
+async def request_pipeline(request: Request, call_next):
+    """Request id + size limit + security headers + structured access log (no bodies, no query strings)."""
+    rid, start = uuid.uuid4().hex[:12], time.perf_counter()
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > settings.max_body_mb * 1024 * 1024:
+        response = JSONResponse({"detail": "Request too large"}, status_code=413)
+    else:
+        try:
+            response = await call_next(request)
+        except Exception:
+            log.exception("unhandled error", extra={"request_id": rid, "method": request.method, "path": request.url.path})
+            response = JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
+    is_api = request.url.path.startswith("/api")
+    is_docs = request.url.path in ("/docs", "/openapi.json")
+    response.headers["X-Request-ID"] = rid
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if not is_docs:
+        response.headers["Content-Security-Policy"] = API_CSP if is_api else APP_CSP
+    if is_api:
+        response.headers["Cache-Control"] = "no-store"
+    if settings.secure_cookies:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    log.info("request", extra={"request_id": rid, "method": request.method, "path": request.url.path,
+                               "status": response.status_code, "ms": round((time.perf_counter() - start) * 1000, 1)})
     return response
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "phase": 3}
+    return {"status": "ok", "phase": 7, "includes": "phases 1-7"}
 
 
-app.include_router(auth.router)
-app.include_router(analyze.router)
-app.include_router(extract.router)
+@app.get("/api/health/ready")
+def ready():
+    """Readiness probe: can we reach the database?"""
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+        return {"status": "ready"}
+    except Exception:
+        return JSONResponse({"status": "database unavailable"}, status_code=503)
+
+
+for r in (auth, analyze, extract, privacy, admin, identity, threatchain, reports, dashboard, account):
+    app.include_router(r.router)
+
+# Serve the built React app from the same origin (Docker/cloud). Registered last so /api/* always wins.
+_dist = Path(settings.frontend_dist) if settings.frontend_dist else None
+if _dist and _dist.is_dir():
+    app.mount("/assets", StaticFiles(directory=_dist / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        target = (_dist / full_path).resolve()
+        if full_path and target.is_file() and _dist.resolve() in target.parents:  # blocks ../ traversal
+            return FileResponse(target)
+        return FileResponse(_dist / "index.html")

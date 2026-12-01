@@ -59,6 +59,7 @@ class EmailIn(BaseModel):
 
 
 class AnalysisOut(BaseModel):
+    saved: bool = True
     id: str
     kind: str
     label: str
@@ -78,7 +79,7 @@ class HistoryItem(BaseModel):
 
 
 class ExtractOut(BaseModel):
-    source: Literal["image", "pdf", "audio"]
+    source: Literal["image", "pdf", "audio", "document"]
     text: str
     text_chars: int
     warnings: list[str] = []
@@ -93,7 +94,7 @@ class ExtractOut(BaseModel):
 
 class MultimodalIn(BaseModel):
     """The (possibly user-edited) extracted text plus file-level findings from the extraction step."""
-    source: Literal["image", "pdf", "audio"]
+    source: Literal["image", "pdf", "audio", "document"]
     text: str = Field(default="", max_length=20_000)
     flags: list[str] = Field(default_factory=list, max_length=10)
     qr_urls: list[str] = Field(default_factory=list, max_length=5)
@@ -110,3 +111,46 @@ class MultimodalIn(BaseModel):
         if not self.text.strip() and not self.qr_urls:
             raise ValueError("Nothing to analyse: no text and no QR code content")
         return self
+
+
+class PrivacyIn(BaseModel):
+    retention_days: Literal[7, 30, 90, 365]
+    save_history: bool
+
+
+class PrivacyOut(PrivacyIn):
+    retention_options: list[int] = [7, 30, 90, 365]
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    confirm: Literal["DELETE"]
+
+
+class TrustedIn(BaseModel):
+    org: str = Field(min_length=2, max_length=80)
+    kind: Literal["domain", "phone", "email", "upi"]
+    value: str = Field(min_length=3, max_length=255)
+    note: str = Field(default="", max_length=200)
+
+
+class TrustedOut(TrustedIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    created_at: datetime
+
+
+class ProfileIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def strong(cls, v: str) -> str:
+        if not (re.search(r"[A-Za-z]", v) and re.search(r"\d", v)):
+            raise ValueError("Password must contain letters and digits")
+        return v

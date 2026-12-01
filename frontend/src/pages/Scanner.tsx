@@ -1,10 +1,11 @@
 import { FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import ResultCard from "../components/ResultCard";
 import { api, upload } from "../api";
 import { Analysis, Extraction } from "../types";
 
-type Mode = "text" | "url" | "email" | "image" | "pdf" | "audio";
+type Mode = "text" | "url" | "email" | "image" | "pdf" | "document" | "audio";
 const TEXT_MODES = {
   text: { label: "Message / transcript", path: "/analyze/text", field: "text", hint: "Paste an SMS, WhatsApp message or call transcript you received.", rows: 6, max: 10000 },
   url: { label: "URL", path: "/analyze/url", field: "url", hint: "Paste a link. It is analysed offline and never opened.", rows: 2, max: 2048 },
@@ -13,6 +14,7 @@ const TEXT_MODES = {
 const FILE_MODES = {
   image: { label: "Screenshot / image", accept: ".png,.jpg,.jpeg,.webp", hint: "PNG, JPEG or WebP, up to 8 MB. Text is read with OCR and QR codes are decoded (never opened)." },
   pdf: { label: "PDF", accept: ".pdf", hint: "Up to 10 MB, 30 pages. Password-protected PDFs are refused. The PDF is never opened or run." },
+  document: { label: "DOCX / TXT", accept: ".docx,.txt", hint: "Word (.docx) or plain text, up to 10 MB. Macros and embedded content are never run. Password-protected files are refused." },
   audio: { label: "Audio", accept: ".wav,.mp3,.m4a,.ogg,.flac", hint: "A recording you made or received, up to 25 MB / 10 min. The first use downloads a small speech model." },
 } as const;
 
@@ -107,7 +109,15 @@ export default function Scanner() {
         </section>
       )}
 
-      {result && <ResultCard r={result.result} />}
+      {result && (
+        <>
+          <p className="mb-3 text-sm">
+            {result.saved ? <Link to={`/reports/${result.id}`} className="text-cyan-glow underline">Open the full evidence report (consequences, next steps, export)</Link>
+              : <span className="text-amber-300">History saving is off, so this result was not stored. Turn it on in Privacy to get a full report and ThreatChain links.</span>}
+          </p>
+          <ResultCard r={result.result} />
+        </>
+      )}
     </Layout>
   );
 }

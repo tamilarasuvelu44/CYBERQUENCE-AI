@@ -23,6 +23,7 @@ export interface ScanResult {
   model_version: string;
 }
 export interface Analysis {
+  saved?: boolean;
   id: string;
   kind: string;
   label: ScanResult["label"];
@@ -46,7 +47,7 @@ export const LABELS: Record<ScanResult["label"], { text: string; cls: string }> 
 };
 
 export interface Extraction {
-  source: "image" | "pdf" | "audio";
+  source: "image" | "pdf" | "audio" | "document";
   text: string;
   text_chars: number;
   warnings: string[];
@@ -57,4 +58,35 @@ export interface Extraction {
   truncated: boolean;
   language: string | null;
   engine: string;
+}
+
+export interface GraphNode { id: string; type: string; label: string; risk?: number | null; verdict?: string }
+export interface GraphEdge { source: string; target: string; relation: string; status?: string; basis?: string }
+export interface GraphData { nodes: GraphNode[]; edges: GraphEdge[]; hubs: { type: string; value: string; events: number }[]; components: number; legend?: { status: Record<string, string> } }
+export interface Dimension {
+  id: string; label: string; severity: string; likelihood: string; what_could_happen: string; uncertainty: string[];
+  supporting: { id: string; description: string; evidence: string; strong: boolean }[];
+}
+export interface Consequence { dimensions: Dimension[]; overall: { severity: string; likelihood: string }; disclaimer: string }
+export interface Safety {
+  actions: { id: string; text: string; why: string; urgency: string }[];
+  if_already_acted: { if: string; do: string }[];
+  reporting: { name: string; when: string; how: string; url: string }[];
+  never_automatic: string;
+}
+export interface ChainLink { a: string; b: string; strength: string; reasons: string[] }
+export interface Chain {
+  id: string; status: string; event_ids: string[]; links: ChainLink[]; caveat: string;
+  events: { id: string; kind: string; label: string; risk: number | null; preview: string; created_at: string }[];
+  shared_identifiers: { type: string; value: string; events: number }[]; common_indicators: string[];
+  individual_max_score: number; connected_score: number; span_days: number; channels: string[];
+}
+export interface Report {
+  analysis_id: string; kind: string; created_at: string; engine: string;
+  verdict: { label: ScanResult["label"]; label_text: string; risk_score: number | null; summary: string; what_it_means: string };
+  findings: { type: string; statement: string; evidence: string; strength: string }[];
+  assumptions: string[]; missing_evidence: string[]; limitations: string[];
+  uncertainty: { confidence: string; confidence_basis: string; signals: string; notes: string[] };
+  identity: { relationships: { org: string; contact_type: string; contact: string; status: string; basis: string }[] };
+  consequence: Consequence | null; safety: Safety | null; chain: Chain | null;
 }

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from ..deps import get_current_user
 from ..limiter import limiter
 from ..models import User
-from ..modules.multiscan.extract import audio, images, pdfs
+from ..modules.multiscan.extract import audio, documents, images, pdfs
 from ..modules.multiscan.extract.validation import LIMITS, MB, UploadError, validate_upload
 from ..schemas import ExtractOut
 
@@ -66,4 +66,17 @@ def extract_audio(request: Request, file: UploadFile = File(...), user: User = D
         warnings = [] if r["text"] else ["No speech was detected."]
         return ExtractOut(source="audio", text=r["text"], text_chars=len(r["text"]), warnings=warnings,
                           language=r["language"], engine=r["engine"])
+    return _guard(run)
+
+
+@router.post("/document", response_model=ExtractOut)
+@limiter.limit("10/minute")
+def extract_document(request: Request, file: UploadFile = File(...), user: User = Depends(get_current_user)):
+    data = _read(request, file, "document")
+
+    def run():
+        s = validate_upload(data, "document")
+        r = documents.extract_docx(data) if s.fmt == "docx" else documents.extract_txt(data)
+        return ExtractOut(source="document", text=r["text"], text_chars=len(r["text"]), warnings=r["warnings"],
+                          flags=r["flags"], truncated=r["truncated"], engine="python-docx" if s.fmt == "docx" else "text")
     return _guard(run)

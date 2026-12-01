@@ -1,0 +1,8 @@
+**/node_modules
+**/__pycache__
+**/.venv
+**/*.db
+**/.env
+backend/models/*.joblib
+frontend/dist
+.git

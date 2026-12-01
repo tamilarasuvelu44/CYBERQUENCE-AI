@@ -37,7 +37,7 @@ RULES: list[Rule] = [
        r"\b(pay|deposit|transfer|send|remit)\b[^.\n]{0,60}\b(registration|processing|security|refundable|training|joining|kit|delivery|redelivery|customs|release|clearance|handling|admission|advance)\b[^.\n]{0,15}\b(fees?|charges?|deposit|amount)\b|\b(registration|processing|refundable|training|joining|clearance|customs|redelivery)\b[^.\n]{0,15}\b(fees?|charges?|deposit)\b[^.\n]{0,40}\b(pay|deposit|transfer|send)\b",
        True),
     _r("payment_request", "payment", "Direct request to send money", 0.20,
-       rf"\b(pay|transfer|send|deposit)\b[^.\n]{{0,40}}{_MONEY}\s?\d|{_MONEY}\s?[\d,]+[^.\n]{{0,30}}\b(immediately|urgently|today|now)\b|\b(need|send)\b[^.\n]{{0,25}}\bmoney\b",
+       rf"\b(pay|transfer|send|deposit)\b[^.\n]{{0,40}}{_MONEY}\s?[\d,]+|{_MONEY}\s?[\d,]+[^.\n]{{0,30}}\b(immediately|urgently|today|now)\b|\b(need|send)\b[^.\n]{{0,25}}\bmoney\b",
        False),
     _r("untraceable_payment", "payment", "Mentions hard-to-reverse payment channels (gift cards, crypto, personal UPI/wallet)", 0.20,
        r"\b(gift cards?|itunes card|google play card|bitcoin|crypto(currency)?|usdt)\b|\b(to|on|via)\b[^.\n]{0,20}\b(upi( id)?|google ?pay|gpay|phonepe)\b[^.\n]{0,20}\b[\w.\-]+@[a-z]{2,}\b",

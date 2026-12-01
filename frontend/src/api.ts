@@ -5,21 +5,18 @@ export interface User {
   role: string;
 }
 export interface TokenResponse {
-  access_token: string;
+  access_token: string; // returned for API tools; the browser ignores it: the session lives in an HttpOnly cookie
   token_type: string;
   user: User;
 }
 
-const TOKEN_KEY = "cq_token";
-export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
-export const setToken = (t: string | null) =>
-  t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
+/** The CSRF token is a readable cookie that we echo back in a header on every state-changing request. */
+function csrfToken(): string {
+  const m = document.cookie.split("; ").find((c) => c.startsWith("cq_csrf="));
+  return m ? decodeURIComponent(m.split("=")[1]) : "";
+}
 
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`/api${path}`, { ...options, headers: { ...headers, ...(options.headers as object) } });
+async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -30,12 +27,27 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return body as T;
 }
 
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() };
+  const res = await fetch(`/api${path}`, { credentials: "same-origin", ...options, headers: { ...headers, ...(options.headers as object) } });
+  return parse<T>(res);
+}
+
 export async function upload<T>(path: string, file: File): Promise<T> {
   const form = new FormData();
   form.append("file", file);
-  const token = getToken();
-  const res = await fetch(`/api${path}`, { method: "POST", body: form, headers: token ? { Authorization: `Bearer ${token}` } : {} });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((typeof body.detail === "string" ? body.detail : "") || `Upload failed (${res.status})`);
-  return body as T;
+  const res = await fetch(`/api${path}`, { method: "POST", body: form, credentials: "same-origin", headers: { "X-CSRF-Token": csrfToken() } });
+  return parse<T>(res);
+}
+
+/** Download a JSON response as a file (used for the privacy export). */
+export async function download(path: string, filename: string): Promise<void> {
+  const res = await fetch(`/api${path}`, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }

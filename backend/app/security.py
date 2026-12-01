@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -28,3 +30,13 @@ def decode_token(token: str) -> int | None:
         return int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
         return None
+
+
+def csrf_token_for(session_token: str) -> str:
+    """CSRF token is an HMAC of the session token, so it cannot be forged or reused across sessions."""
+    return hmac.new(settings.secret_key.encode(), b"csrf:" + session_token.encode(), hashlib.sha256).hexdigest()
+
+
+def hash_ip(ip: str) -> str:
+    """Keyed hash (not reversible without the secret); truncated. Lets us spot abuse without storing IPs."""
+    return hmac.new(settings.secret_key.encode(), b"ip:" + ip.encode(), hashlib.sha256).hexdigest()[:16]

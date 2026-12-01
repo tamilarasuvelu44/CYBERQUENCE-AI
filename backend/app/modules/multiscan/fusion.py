@@ -7,13 +7,14 @@ FILE_FLAGS = {
     "pdf_javascript": ("attachment", "PDF contains embedded JavaScript (not executed)", 0.35, True),
     "pdf_open_action": ("attachment", "PDF defines an action that runs when it is opened (not executed)", 0.25, False),
     "pdf_embedded_files": ("attachment", "PDF contains embedded files (not opened)", 0.20, False),
+    "docx_macros": ("attachment", "Document contains a macro project (not run)", 0.35, True),
 }
-SOURCES = {"image": "Screenshot/image", "pdf": "PDF document", "audio": "Audio transcript"}
+SOURCES = {"image": "Screenshot/image", "pdf": "PDF document", "audio": "Audio transcript", "document": "Document (DOCX/TXT)"}
 
 
 def fuse(source: str, text: str, flags: list[str], qr_urls: list[str], ocr_confidence: float | None,
-         language: str | None = None) -> dict:
-    inds = []
+         language: str | None = None, extra_indicators: list[Indicator] | None = None) -> dict:
+    inds = list(extra_indicators or [])
     for f in dict.fromkeys(flags):
         if f in FILE_FLAGS:
             cat, desc, w, strong = FILE_FLAGS[f]

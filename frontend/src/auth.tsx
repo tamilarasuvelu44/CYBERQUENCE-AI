@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { api, getToken, setToken, TokenResponse, User } from "./api";
+import { api, TokenResponse, User } from "./api";
 
 interface AuthCtx {
   user: User | null;
@@ -17,17 +17,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!getToken()) return setLoading(false);
-    api<User>("/auth/me")
+    api<User>("/auth/me")   // the session cookie (if any) is sent automatically
       .then(setUser)
-      .catch(() => setToken(null))
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
-  const finish = (r: TokenResponse) => {
-    setToken(r.access_token);
-    setUser(r.user);
-  };
+  const finish = (r: TokenResponse) => setUser(r.user);
 
   const value: AuthCtx = {
     user,
@@ -42,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
       ),
     logout: () => {
-      setToken(null);
+      api("/auth/logout", { method: "POST" }).catch(() => undefined);
       setUser(null);
     },
   };

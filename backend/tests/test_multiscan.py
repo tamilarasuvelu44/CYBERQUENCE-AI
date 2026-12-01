@@ -85,3 +85,8 @@ def test_email_executable_attachment_is_not_opened():
            "Content-Type: application/octet-stream\nContent-Disposition: attachment; filename=\"invoice.pdf.exe\"\n"
            "Content-Transfer-Encoding: base64\n\nTVqQAAMAAAAEAAAA\n--XX--\n")
     assert "email_double_ext" in ids(analyze_email(eml, RULES_ONLY))
+
+
+def test_tamil_text_is_never_called_low_risk():
+    r = analyze_text("உங்கள் வங்கி கணக்கு இன்று முடக்கப்படும் உடனடியாக சரிபார்க்கவும்", RULES_ONLY)
+    assert r["label"] == "unable_to_determine" and any("Tamil" in m for m in r["missing_evidence"])

@@ -57,5 +57,6 @@ def test_me_requires_token(client):
 def test_delete_account(client):
     token = client.post("/api/auth/register", json=USER).json()["access_token"]
     h = {"Authorization": f"Bearer {token}"}
-    assert client.delete("/api/auth/me", headers=h).status_code == 204
+    r = client.post("/api/privacy/delete-account", headers=h, json={"password": USER["password"], "confirm": "DELETE"})
+    assert r.status_code == 204
     assert client.get("/api/auth/me", headers=h).status_code == 401

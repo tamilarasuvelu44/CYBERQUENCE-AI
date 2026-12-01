@@ -32,6 +32,27 @@ INFERENCE = {
 }
 
 
+def non_latin_share(text: str) -> tuple[float, str]:
+    """Share of letters that are not Latin, and the dominant script name. Rules and model are English-only."""
+    counts = {"Tamil": 0, "Devanagari": 0, "other non-Latin": 0}
+    letters = 0
+    for ch in text:
+        if not ch.isalpha():
+            continue
+        letters += 1
+        o = ord(ch)
+        if 0x0B80 <= o <= 0x0BFF:
+            counts["Tamil"] += 1
+        elif 0x0900 <= o <= 0x097F:
+            counts["Devanagari"] += 1
+        elif o > 0x024F:
+            counts["other non-Latin"] += 1
+    if not letters:
+        return 0.0, ""
+    name, n = max(counts.items(), key=lambda kv: kv[1])
+    return sum(counts.values()) / letters, name
+
+
 def combine_scores(rule_score: float, ml_prob: float | None) -> float:
     return rule_score if ml_prob is None else round(0.5 * rule_score + 0.5 * ml_prob, 4)
 
@@ -122,7 +143,16 @@ def analyze_text(text: str, ml_predictor=None, *, kind: str = "text", extra_indi
     inds = run_rules(text) + list(extra_indicators or [])
     url_inds, feats = _urls_to_indicators(list(dict.fromkeys(find_urls(text) + list(extra_urls or [])))[:8])
     ml_prob = predictor(text) if len(text) >= 10 else None
-    return _finalize(kind, inds + url_inds, ml_prob, list(extra_missing or []), feats)
+    share, script = non_latin_share(text)
+    missing = list(extra_missing or [])
+    if share >= 0.3:
+        missing.append(f"About {share:.0%} of the letters are {script} script. The rules and model are English-only, so this analysis is unreliable for the non-English part.")
+    res = _finalize(kind, inds + url_inds, ml_prob, missing, feats)
+    if share >= 0.5 and res["label"] == "low_risk":   # never reassure about text we cannot read
+        res.update(label="unable_to_determine", risk_score=None, confidence="low",
+                   summary=f"Unable to determine: most of the text is in {script} script, which this version cannot analyse reliably.")
+        res["notes"] = res["notes"] + ["A 'low risk' result was replaced because the language is not supported yet."]
+    return res
 
 
 def analyze_url(url: str) -> dict:
@@ -136,14 +166,14 @@ def analyze_url(url: str) -> dict:
     return res
 
 
-def analyze_email(raw: str, ml_predictor=None) -> dict:
+def analyze_email(raw: str, ml_predictor=None, extra_indicators: list[Indicator] | None = None) -> dict:
     raw = (raw or "")[:200_000]
     if len(raw.strip()) < 20:
         return _unable("email", "the email content is too short to analyse.")
     p = parse_email(raw)
     h_inds, missing = header_indicators(p)
     body = p["body"]
-    inds = h_inds + run_rules(body + " " + p["subject"])
+    inds = h_inds + run_rules(body + " " + p["subject"]) + list(extra_indicators or [])
     urls = find_urls(body) + [h for h, _ in p["links"] if h.lower().startswith(("http", "www"))]
     url_inds, feats = _urls_to_indicators(list(dict.fromkeys(urls))[:8])
     predictor = ml_predictor or ml.predict_proba
