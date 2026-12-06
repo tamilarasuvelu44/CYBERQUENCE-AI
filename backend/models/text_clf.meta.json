@@ -1,0 +1,6 @@
+{
+  "rows": 265,
+  "campaigns": 19,
+  "data": "synthetic",
+  "note": "trained on all campaigns; see ml/evaluate.py for held-out-campaign results"
+}

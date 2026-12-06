@@ -1,6 +1,7 @@
 """Evidence fusion: turn extraction output (OCR text, QR contents, PDF flags, transcript) into one analysis."""
 from .analyzer import analyze_text
 from .indicators import Indicator
+from . import ml
 
 # Only these server-known flags are accepted from the client, so arbitrary indicators cannot be injected.
 FILE_FLAGS = {
@@ -30,6 +31,12 @@ def fuse(source: str, text: str, flags: list[str], qr_urls: list[str], ocr_confi
             missing.append(f"Detected language is '{language}'; the rules and model are English-only, so results are unreliable.")
     if qr_urls:
         missing.append("QR code contents were decoded but the destinations were not visited.")
-    res = analyze_text(text, kind=source, extra_indicators=inds, extra_urls=qr_urls, extra_missing=missing)
+    predictor = None
+    if source == "image":
+        if ml.has_screenshot_model():
+            predictor = ml.predict_screenshot_proba
+        else:
+            missing.append("The screenshot OCR model is not loaded; the general message model was used instead.")
+    res = analyze_text(text, predictor, kind=source, extra_indicators=inds, extra_urls=qr_urls, extra_missing=missing)
     res["source"] = {"type": SOURCES.get(source, source), "qr_urls": qr_urls, "ocr_confidence": ocr_confidence}
     return res

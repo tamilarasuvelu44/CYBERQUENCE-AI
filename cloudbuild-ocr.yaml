@@ -1,0 +1,15 @@
+
+# Run from the repository root:
+# gcloud builds submit --config cloudbuild-ocr.yaml .
+# Trained local artifacts under backend/models/ are included in the Docker build context.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - INSTALL_OCR=true
+      - -t
+      - asia-south1-docker.pkg.dev/$PROJECT_ID/cyberquence/cyberquence-ai:$BUILD_ID
+      - .
+images:
+  - asia-south1-docker.pkg.dev/$PROJECT_ID/cyberquence/cyberquence-ai:$BUILD_ID

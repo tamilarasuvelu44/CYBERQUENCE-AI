@@ -160,8 +160,10 @@ def analyze_url(url: str) -> dict:
     inds, f = url_indicators(url)
     if f is None:
         return _unable("url", "this does not look like a valid URL.")
-    res = _finalize("url", inds, None, [], [{k: f[k] for k in ("url", "host", "registrable_domain", "tld", "is_shortener", "uses_https")}])
-    res["missing_evidence"] = [m for m in res["missing_evidence"] if "ML model" not in m]
+    ml_prob = ml.predict_url_proba(url)
+    missing = [] if ml_prob is not None else ["The URL ML model is not loaded (run `python -m ml.train_all`); only offline URL rules were used."]
+    res = _finalize("url", inds, ml_prob, missing, [{k: f[k] for k in ("url", "host", "registrable_domain", "tld", "is_shortener", "uses_https")}])
+    res["missing_evidence"] = [m for m in res["missing_evidence"] if "message ML model" not in m]
     res["missing_evidence"].append("Offline analysis only: the page content, certificate and domain age were not checked.")
     return res
 

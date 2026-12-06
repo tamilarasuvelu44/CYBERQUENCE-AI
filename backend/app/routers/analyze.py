@@ -12,8 +12,14 @@ from ..limiter import limiter
 from ..models import Analysis, User
 from ..pipeline import cleanup_orphans, run_scan
 from ..schemas import AnalysisOut, EmailIn, HistoryItem, MultimodalIn, TextIn, UrlIn
+from ..modules.multiscan import ml as multiscan_ml
 
 router = APIRouter(prefix="/api", tags=["analysis"])
+
+
+@router.get("/ml/status")
+def ml_status(user: User = Depends(get_current_user)):
+    return multiscan_ml.status()
 
 
 def _out(saved_row: tuple[Analysis, bool] | Analysis) -> AnalysisOut:
