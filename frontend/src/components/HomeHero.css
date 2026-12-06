@@ -1,0 +1,156 @@
+
+.cyber-hero {
+  min-height: 650px;
+  padding: 70px 5%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 35px;
+  background:
+    radial-gradient(circle at 75% 50%, #102b60, transparent 50%),
+    #030817;
+  color: white;
+  overflow: hidden;
+}
+
+.hero-tag {
+  color: #21d8ff;
+  letter-spacing: 3px;
+  font-size: 13px;
+}
+
+.hero-left h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 900;
+}
+
+.hero-left h1 span {
+  color: #15cfff;
+}
+
+.hero-left h2 {
+  font-size: 30px;
+}
+
+.hero-left p {
+  color: #b7c9e4;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 540px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.scan-button,
+.dashboard-button {
+  padding: 15px 25px;
+  text-decoration: none;
+  border-radius: 30px;
+  color: white;
+}
+
+.scan-button {
+  background: linear-gradient(100deg, #087cff, #713cff);
+}
+
+.dashboard-button {
+  border: 1px solid #24cfff;
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 35px;
+  color: #8fcaff;
+  font-size: 13px;
+}
+
+.hero-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-image {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  object-fit: contain;
+  animation: heroFloat 5s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px #008cff66);
+}
+
+.floating-card {
+  position: absolute;
+  padding: 15px;
+  border: 1px solid #14cfff;
+  border-radius: 12px;
+  background: #102650dd;
+  color: white;
+  backdrop-filter: blur(10px);
+  animation: cardFloat 4s ease-in-out infinite;
+}
+
+.card-url {
+  top: 15%;
+  left: 0;
+}
+
+.card-text {
+  bottom: 15%;
+  right: 0;
+}
+
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes cardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 800px) {
+  .cyber-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero-left p {
+    margin-inline: auto;
+  }
+
+  .hero-buttons,
+  .hero-points {
+    justify-content: center;
+  }
+
+  .hero-right {
+    max-width: 550px;
+    margin: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .floating-card {
+    animation: none;
+  }
+}
