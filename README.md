@@ -1,4 +1,4 @@
-# CYBERQUENCE AI (phases 1 to 7 combined)
+# CYBERQUENCE AI
 
 Explainable, consequence-aware digital-safety platform: FastAPI + React/TypeScript/Tailwind, SQLite (dev) / PostgreSQL (prod).
 
