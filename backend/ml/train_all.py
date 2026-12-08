@@ -1,4 +1,3 @@
-
 """Train all three local classifiers from the backend directory.
 
 Prerequisites:
@@ -8,9 +7,10 @@ Prerequisites:
 
 Run: python -m ml.train_all
 """
+
 from ml.train import main as train_messages
-from ml.train_url import main as train_urls
 from ml.train_screenshot import main as train_screenshots
+from ml.train_url import main as train_urls
 
 
 def main():

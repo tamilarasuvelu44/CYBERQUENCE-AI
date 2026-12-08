@@ -1,0 +1,3427 @@
+[
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 114,
+      "row": 17
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\deps.py",
+    "fix": null,
+    "location": {
+      "column": 99,
+      "row": 17
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 57,
+      "row": 35
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\deps.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 35
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 48,
+      "row": 10
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\logging_config.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timezone, UTC",
+          "end_location": {
+            "column": 40,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 48,
+            "row": 10
+          },
+          "location": {
+            "column": 36,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 36,
+      "row": 10
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 112,
+      "row": 22
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\main.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport logging\nimport time\nimport uuid\nfrom contextlib import asynccontextmanager\nfrom pathlib import Path\n\nfrom fastapi import FastAPI, HTTPException, Request\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.middleware.trustedhost import TrustedHostMiddleware\nfrom fastapi.responses import FileResponse, JSONResponse\nfrom fastapi.staticfiles import StaticFiles\nfrom slowapi import _rate_limit_exceeded_handler\nfrom slowapi.errors import RateLimitExceeded\nfrom sqlalchemy import text\n\nfrom .config import settings\nfrom .database import Base, SessionLocal, engine\nfrom .limiter import limiter\nfrom .logging_config import setup_logging\nfrom .maintenance import purge_loop\nfrom .routers import (\n    account,\n    admin,\n    analyze,\n    auth,\n    dashboard,\n    extract,\n    identity,\n    privacy,\n    reports,\n    threatchain,\n)\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 96
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\main.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 96
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 96,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 55,
+      "row": 13
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\maintenance.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport logging\nfrom datetime import timedelta\n\nfrom sqlalchemy import delete, select\nfrom sqlalchemy.orm import Session\n\nfrom .audit import audit\nfrom .config import settings\nfrom .database import SessionLocal\nfrom .models import Analysis, AuditEvent, User, utcnow\nfrom .pipeline import cleanup_orphans\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 27,
+      "row": 7
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import uuid\nfrom datetime import datetime, timezone\n\nfrom sqlalchemy import (\n    JSON,\n    Boolean,\n    DateTime,\n    Float,\n    ForeignKey,\n    Integer,\n    String,\n    Text,\n    UniqueConstraint,\n)\nfrom sqlalchemy.orm import Mapped, mapped_column, relationship\n\nfrom .database import Base\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 10
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 89,
+      "row": 4
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint",
+          "end_location": {
+            "column": 107,
+            "row": 4
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        }
+      ],
+      "message": "Remove unused import: `sqlalchemy.Text`"
+    },
+    "location": {
+      "column": 85,
+      "row": 4
+    },
+    "message": "`sqlalchemy.Text` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 4,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 37,
+      "row": 11
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timezone, UTC",
+          "end_location": {
+            "column": 40,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 37,
+            "row": 11
+          },
+          "location": {
+            "column": 25,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 25,
+      "row": 11
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "F541",
+    "end_location": {
+      "column": 37,
+      "row": 78
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\evidence\\report.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\"# CYBERQUENCE AI report\"",
+          "end_location": {
+            "column": 37,
+            "row": 78
+          },
+          "location": {
+            "column": 11,
+            "row": 78
+          }
+        }
+      ],
+      "message": "Remove extraneous `f` prefix"
+    },
+    "location": {
+      "column": 11,
+      "row": 78
+    },
+    "message": "f-string without any placeholders",
+    "name": "f-string-missing-placeholders",
+    "noqa_row": 78,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
+  },
+  {
+    "cell": null,
+    "code": "F541",
+    "end_location": {
+      "column": 34,
+      "row": 79
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\evidence\\report.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\"## Executive summary\"",
+          "end_location": {
+            "column": 34,
+            "row": 79
+          },
+          "location": {
+            "column": 11,
+            "row": 79
+          }
+        }
+      ],
+      "message": "Remove extraneous `f` prefix"
+    },
+    "location": {
+      "column": 11,
+      "row": 79
+    },
+    "message": "f-string without any placeholders",
+    "name": "f-string-missing-placeholders",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 71,
+      "row": 10
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\identity\\entities.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 71,
+            "row": 10
+          },
+          "location": {
+            "column": 67,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 67,
+      "row": 10
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 82,
+      "row": 11
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\identity\\entities.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 82,
+            "row": 11
+          },
+          "location": {
+            "column": 78,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 78,
+      "row": 11
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 103,
+      "row": 14
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\identity\\entities.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 103,
+            "row": 14
+          },
+          "location": {
+            "column": 99,
+            "row": 14
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 99,
+      "row": 14
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 82,
+      "row": 19
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\identity\\entities.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 82,
+            "row": 19
+          },
+          "location": {
+            "column": 78,
+            "row": 19
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 78,
+      "row": 19
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 19,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 59,
+      "row": 3
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\__init__.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\"analyze_email\", \"analyze_text\", \"analyze_url\"]",
+          "end_location": {
+            "column": 59,
+            "row": 3
+          },
+          "location": {
+            "column": 11,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 3
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 12,
+      "row": 52
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\analyzer.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_n",
+          "end_location": {
+            "column": 12,
+            "row": 52
+          },
+          "location": {
+            "column": 11,
+            "row": 52
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 11,
+      "row": 52
+    },
+    "message": "Unpacked variable `n` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 52,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 87,
+      "row": 14
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 3
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 87,
+            "row": 14
+          },
+          "location": {
+            "column": 83,
+            "row": 14
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 83,
+      "row": 14
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 85,
+      "row": 15
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 3
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 85,
+            "row": 15
+          },
+          "location": {
+            "column": 81,
+            "row": 15
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 81,
+      "row": 15
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 15,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 85,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 3
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 85,
+            "row": 16
+          },
+          "location": {
+            "column": 81,
+            "row": 16
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 81,
+      "row": 16
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 16,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "S112",
+    "end_location": {
+      "column": 21,
+      "row": 75
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 74
+    },
+    "message": "`try`-`except`-`continue` detected, consider logging the exception",
+    "name": "try-except-continue",
+    "noqa_row": 74,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-continue"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 74
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 74
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 74,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "S110",
+    "end_location": {
+      "column": 17,
+      "row": 84
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 83
+    },
+    "message": "`try`-`except`-`pass` detected, consider logging the exception",
+    "name": "try-except-pass",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-except-pass"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 83
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\email_parser.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 83
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 36
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\extract\\documents.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 36
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 36,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 30
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\extract\\images.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 30
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 36,
+      "row": 24
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\extract\\pdfs.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 24
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 24,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 41
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\extract\\pdfs.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 41
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 41,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 48
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\extract\\pdfs.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 48
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 17,
+      "row": 4
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\fusion.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from . import ml\nfrom .analyzer import analyze_text\nfrom .indicators import Indicator\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 6
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP035",
+    "end_location": {
+      "column": 28,
+      "row": 5
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\ml.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from collections.abc import Callable",
+          "end_location": {
+            "column": 28,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      ],
+      "message": "Import from `collections.abc`"
+    },
+    "location": {
+      "column": 1,
+      "row": 5
+    },
+    "message": "Import from `collections.abc` instead: `Callable`",
+    "name": "deprecated-import",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/deprecated-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 28,
+      "row": 5
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\ml.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 6
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      ],
+      "message": "Remove unused import: `typing.Callable`"
+    },
+    "location": {
+      "column": 20,
+      "row": 5
+    },
+    "message": "`typing.Callable` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 50,
+      "row": 18
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\ml.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 3
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 50,
+            "row": 18
+          },
+          "location": {
+            "column": 46,
+            "row": 18
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 46,
+      "row": 18
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 18,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "FURB167",
+    "end_location": {
+      "column": 9,
+      "row": 7
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\rules.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re",
+          "end_location": {
+            "column": 10,
+            "row": 2
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        },
+        {
+          "content": "re.IGNORECASE",
+          "end_location": {
+            "column": 9,
+            "row": 7
+          },
+          "location": {
+            "column": 5,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Replace with `re.IGNORECASE`"
+    },
+    "location": {
+      "column": 5,
+      "row": 7
+    },
+    "message": "Use of regular expression alias `re.I`",
+    "name": "regex-flag-alias",
+    "noqa_row": 7,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/regex-flag-alias"
+  },
+  {
+    "cell": null,
+    "code": "PLC0206",
+    "end_location": {
+      "column": 20,
+      "row": 77
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\url_features.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 77
+    },
+    "message": "Extracting value from dictionary without calling `.items()`",
+    "name": "dict-index-missing-items",
+    "noqa_row": 77,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/dict-index-missing-items"
+  },
+  {
+    "cell": null,
+    "code": "SIM114",
+    "end_location": {
+      "column": 30,
+      "row": 85
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\multiscan\\url_features.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": " or len(b) >= 7 and _levenshtein(nt, b) == 1",
+          "end_location": {
+            "column": 36,
+            "row": 82
+          },
+          "location": {
+            "column": 36,
+            "row": 82
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 86
+          },
+          "location": {
+            "column": 1,
+            "row": 84
+          }
+        }
+      ],
+      "message": "Combine `if` branches"
+    },
+    "location": {
+      "column": 13,
+      "row": 82
+    },
+    "message": "Combine `if` branches using logical `or` operator",
+    "name": "if-with-same-arms",
+    "noqa_row": 82,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/if-with-same-arms"
+  },
+  {
+    "cell": null,
+    "code": "ISC004",
+    "end_location": {
+      "column": 124,
+      "row": 57
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\modules\\threatchain\\chain.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(",
+          "end_location": {
+            "column": 39,
+            "row": 56
+          },
+          "location": {
+            "column": 39,
+            "row": 56
+          }
+        },
+        {
+          "content": ")",
+          "end_location": {
+            "column": 124,
+            "row": 57
+          },
+          "location": {
+            "column": 124,
+            "row": 57
+          }
+        }
+      ],
+      "message": "Did you forget a comma?"
+    },
+    "location": {
+      "column": 39,
+      "row": 56
+    },
+    "message": "Unparenthesized implicit string concatenation in collection",
+    "name": "implicit-string-concatenation-in-collection-literal",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-string-concatenation-in-collection-literal"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 52,
+      "row": 21
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\pipeline.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import hashlib\nimport re\nimport uuid\nfrom datetime import timezone\n\nfrom sqlalchemy import delete, select\nfrom sqlalchemy.orm import Session\n\nfrom .audit import audit\nfrom .models import (\n    Analysis,\n    AnalysisEntity,\n    DismissedLink,\n    Entity,\n    TrustedContact,\n    User,\n    utcnow,\n)\nfrom .modules.consequence.assess import assess, health_context\nfrom .modules.identity.entities import extract_amounts, extract_entities\nfrom .modules.identity.graph import (\n    Event,\n    Trusted,\n    claim_relationships,\n    identity_indicators,\n)\nfrom .modules.multiscan import analyze_email, analyze_text, analyze_url\nfrom .modules.multiscan.email_parser import parse_email\nfrom .modules.multiscan.fusion import SOURCES, fuse\nfrom .modules.safety.actions import recommend\nfrom .modules.threatchain.chain import build_chains\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 23
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 4
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 4,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 63,
+      "row": 27
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\pipeline.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import timezone, UTC",
+          "end_location": {
+            "column": 30,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 63,
+            "row": 27
+          },
+          "location": {
+            "column": 51,
+            "row": 27
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 51,
+      "row": 27
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 27,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 93,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\account.py",
+    "fix": null,
+    "location": {
+      "column": 68,
+      "row": 16
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 16,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 124,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\account.py",
+    "fix": null,
+    "location": {
+      "column": 109,
+      "row": 16
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 16,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 101,
+      "row": 25
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\account.py",
+    "fix": null,
+    "location": {
+      "column": 76,
+      "row": 25
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 25,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 132,
+      "row": 25
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\account.py",
+    "fix": null,
+    "location": {
+      "column": 117,
+      "row": 25
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 25,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 35,
+      "row": 15
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\admin.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import importlib.util\nimport json\nfrom pathlib import Path\n\nfrom fastapi import APIRouter, Depends, Query\nfrom sqlalchemy import func, select, text\nfrom sqlalchemy.orm import Session\n\nfrom ..config import settings\nfrom ..database import get_db\nfrom ..deps import require_admin\nfrom ..integrations import integration_status\nfrom ..models import Analysis, AuditEvent, User\nfrom ..modules.multiscan import ml\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 40,
+      "row": 22
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\admin.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 22
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 22,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 83,
+      "row": 31
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\admin.py",
+    "fix": null,
+    "location": {
+      "column": 68,
+      "row": 31
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 41,
+      "row": 38
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\admin.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 38
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 21,
+      "row": 42
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\admin.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 42
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 42,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 51,
+      "row": 15
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime\n\nfrom fastapi import APIRouter, Depends, HTTPException, Query, Request\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom ..audit import audit\nfrom ..database import get_db\nfrom ..deps import get_current_user\nfrom ..limiter import limiter\nfrom ..models import Analysis, User\nfrom ..modules.multiscan import ml as multiscan_ml\nfrom ..pipeline import cleanup_orphans, run_scan\nfrom ..schemas import AnalysisOut, EmailIn, HistoryItem, MultimodalIn, TextIn, UrlIn\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 2
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 2
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 2,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 53,
+      "row": 21
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 21
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 21,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 85,
+      "row": 33
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 60,
+      "row": 33
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 33,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 116,
+      "row": 33
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 33
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 33,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 83,
+      "row": 39
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 58,
+      "row": 39
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 114,
+      "row": 39
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 99,
+      "row": 39
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 87,
+      "row": 45
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 62,
+      "row": 45
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 118,
+      "row": 45
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 103,
+      "row": 45
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 97,
+      "row": 51
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 72,
+      "row": 51
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 128,
+      "row": 51
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 113,
+      "row": 51
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 51,
+      "row": 60
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 60
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 82,
+      "row": 60
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 67,
+      "row": 60
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 76,
+      "row": 83
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 51,
+      "row": 83
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 107,
+      "row": 83
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 92,
+      "row": 83
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 94,
+      "row": 88
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 69,
+      "row": 88
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 88,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 125,
+      "row": 88
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\analyze.py",
+    "fix": null,
+    "location": {
+      "column": 110,
+      "row": 88
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 88,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 91,
+      "row": 15
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timedelta, timezone\n\nfrom fastapi import APIRouter, Depends, HTTPException, Request, Response, status\nfrom fastapi.security import OAuth2PasswordRequestForm\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom ..audit import audit\nfrom ..config import settings\nfrom ..database import get_db\nfrom ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user\nfrom ..limiter import limiter\nfrom ..models import ConsentRecord, User, utcnow\nfrom ..schemas import LoginIn, RegisterIn, TokenOut, UserOut\nfrom ..security import (\n    create_access_token,\n    csrf_token_for,\n    hash_password,\n    verify_password,\n)\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 63,
+      "row": 24
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timedelta, timezone, UTC",
+          "end_location": {
+            "column": 51,
+            "row": 1
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 63,
+            "row": 24
+          },
+          "location": {
+            "column": 51,
+            "row": 24
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 51,
+      "row": 24
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 24,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 99,
+      "row": 38
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": null,
+    "location": {
+      "column": 84,
+      "row": 38
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 93,
+      "row": 75
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": null,
+    "location": {
+      "column": 78,
+      "row": 75
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 75,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 97,
+      "row": 81
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": null,
+    "location": {
+      "column": 88,
+      "row": 81
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 128,
+      "row": 81
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": null,
+    "location": {
+      "column": 113,
+      "row": 81
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 46,
+      "row": 93
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\auth.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 93
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 53,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\dashboard.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 16
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 16,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 84,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\dashboard.py",
+    "fix": null,
+    "location": {
+      "column": 69,
+      "row": 16
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 16,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 33,
+      "row": 10
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile\n\nfrom ..deps import get_current_user\nfrom ..limiter import limiter\nfrom ..models import User\nfrom ..modules.multiscan.extract import audio, documents, images, pdfs\nfrom ..modules.multiscan.extract.validation import (\n    LIMITS,\n    MB,\n    UploadError,\n    validate_upload,\n)\nfrom ..schemas import ExtractOut\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 65,
+      "row": 31
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 56,
+      "row": 31
+    },
+    "message": "Do not perform function call `File` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 105,
+      "row": 31
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 80,
+      "row": 31
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 63,
+      "row": 47
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 47
+    },
+    "message": "Do not perform function call `File` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 103,
+      "row": 47
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 78,
+      "row": 47
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 65,
+      "row": 60
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 56,
+      "row": 60
+    },
+    "message": "Do not perform function call `File` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 105,
+      "row": 60
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 80,
+      "row": 60
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 68,
+      "row": 74
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 59,
+      "row": 74
+    },
+    "message": "Do not perform function call `File` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 74,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 108,
+      "row": 74
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\extract.py",
+    "fix": null,
+    "location": {
+      "column": 83,
+      "row": 74
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 74,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 49,
+      "row": 32
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 32
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 32,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 80,
+      "row": 32
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 65,
+      "row": 32
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 32,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 56,
+      "row": 46
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 46
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 46,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 87,
+      "row": 46
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 72,
+      "row": 46
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 46,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 90,
+      "row": 51
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 65,
+      "row": 51
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 121,
+      "row": 51
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 106,
+      "row": 51
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 90,
+      "row": 63
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 65,
+      "row": 63
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 63,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 121,
+      "row": 63
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\identity.py",
+    "fix": null,
+    "location": {
+      "column": 106,
+      "row": 63
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 63,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 55,
+      "row": 17
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 17
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 90,
+      "row": 22
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 65,
+      "row": 22
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 22,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 121,
+      "row": 22
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 106,
+      "row": 22
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 22,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 76,
+      "row": 31
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 51,
+      "row": 31
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 107,
+      "row": 31
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 92,
+      "row": 31
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 58,
+      "row": 56
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 56
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 89,
+      "row": 56
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\privacy.py",
+    "fix": null,
+    "location": {
+      "column": 74,
+      "row": 56
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 48,
+      "row": 8
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 9
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Remove unused import: `..modules.consequence.assess.assess`"
+    },
+    "location": {
+      "column": 42,
+      "row": 8
+    },
+    "message": "`..modules.consequence.assess.assess` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 47,
+      "row": 10
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 11
+          },
+          "location": {
+            "column": 1,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Remove unused import: `..modules.safety.actions.recommend`"
+    },
+    "location": {
+      "column": 38,
+      "row": 10
+    },
+    "message": "`..modules.safety.actions.recommend` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 72,
+      "row": 28
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 28
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 28,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 103,
+      "row": 28
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": null,
+    "location": {
+      "column": 88,
+      "row": 28
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 28,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 57,
+      "row": 35
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 35
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 88,
+      "row": 35
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\reports.py",
+    "fix": null,
+    "location": {
+      "column": 73,
+      "row": 35
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 30,
+      "row": 16
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from fastapi import APIRouter, Depends, HTTPException, Request\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom ..audit import audit\nfrom ..database import get_db\nfrom ..deps import get_current_user\nfrom ..models import Analysis, DismissedLink, User\nfrom ..modules.consequence.assess import assess\nfrom ..modules.identity.graph import build_graph\nfrom ..modules.safety.actions import recommend\nfrom ..modules.threatchain.chain import build_chains\nfrom ..pipeline import (\n    chains_for,\n    load_dismissed,\n    load_events,\n    load_trusted,\n    trusted_ignore,\n)\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 55,
+      "row": 23
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 23
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 23,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 86,
+      "row": 23
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 71,
+      "row": 23
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 23,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 71,
+      "row": 30
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 30
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 102,
+      "row": 30
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 87,
+      "row": 30
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 91,
+      "row": 65
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 66,
+      "row": 65
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 122,
+      "row": 65
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 107,
+      "row": 65
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 65,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 58,
+      "row": 79
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 79
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 89,
+      "row": 79
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 74,
+      "row": 79
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 88,
+      "row": 85
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 63,
+      "row": 85
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 85,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 119,
+      "row": 85
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\routers\\threatchain.py",
+    "fix": null,
+    "location": {
+      "column": 104,
+      "row": 85
+    },
+    "message": "Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 85,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 94,
+      "row": 6
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\schemas.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import re\nfrom datetime import datetime\nfrom typing import Any, Literal\n\nfrom pydantic import (\n    BaseModel,\n    ConfigDict,\n    EmailStr,\n    Field,\n    field_validator,\n    model_validator,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 9
+          },
+          "location": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 39,
+      "row": 23
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\app\\security.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timedelta, timezone, UTC",
+          "end_location": {
+            "column": 51,
+            "row": 3
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 39,
+            "row": 23
+          },
+          "location": {
+            "column": 27,
+            "row": 23
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 27,
+      "row": 23
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 23,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 72,
+      "row": 22
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport json\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\nimport sklearn\nfrom sklearn.metrics import (\n    accuracy_score,\n    brier_score_loss,\n    classification_report,\n    confusion_matrix,\n    f1_score,\n    precision_score,\n    recall_score,\n    roc_auc_score,\n)\nfrom sklearn.model_selection import GroupShuffleSplit, train_test_split\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 25
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 77,
+      "row": 86
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 85
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 85,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "UP017",
+    "end_location": {
+      "column": 52,
+      "row": 154
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from datetime import datetime, timezone, UTC",
+          "end_location": {
+            "column": 40,
+            "row": 6
+          },
+          "location": {
+            "column": 1,
+            "row": 6
+          }
+        },
+        {
+          "content": "UTC",
+          "end_location": {
+            "column": 52,
+            "row": 154
+          },
+          "location": {
+            "column": 40,
+            "row": 154
+          }
+        }
+      ],
+      "message": "Convert to `datetime.UTC` alias"
+    },
+    "location": {
+      "column": 40,
+      "row": 154
+    },
+    "message": "Use `datetime.UTC` alias",
+    "name": "datetime-timezone-utc",
+    "noqa_row": 154,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+  },
+  {
+    "cell": null,
+    "code": "RUF046",
+    "end_location": {
+      "column": 49,
+      "row": 155
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "len(df)",
+          "end_location": {
+            "column": 49,
+            "row": 155
+          },
+          "location": {
+            "column": 37,
+            "row": 155
+          }
+        }
+      ],
+      "message": "Remove unnecessary `int` call"
+    },
+    "location": {
+      "column": 37,
+      "row": 155
+    },
+    "message": "Value being cast to `int` is already an integer",
+    "name": "unnecessary-cast-to-int",
+    "noqa_row": 155,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-cast-to-int"
+  },
+  {
+    "cell": null,
+    "code": "RUF046",
+    "end_location": {
+      "column": 42,
+      "row": 156
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "len(train_idx)",
+          "end_location": {
+            "column": 42,
+            "row": 156
+          },
+          "location": {
+            "column": 23,
+            "row": 156
+          }
+        }
+      ],
+      "message": "Remove unnecessary `int` call"
+    },
+    "location": {
+      "column": 23,
+      "row": 156
+    },
+    "message": "Value being cast to `int` is already an integer",
+    "name": "unnecessary-cast-to-int",
+    "noqa_row": 156,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-cast-to-int"
+  },
+  {
+    "cell": null,
+    "code": "RUF046",
+    "end_location": {
+      "column": 40,
+      "row": 157
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "len(test_idx)",
+          "end_location": {
+            "column": 40,
+            "row": 157
+          },
+          "location": {
+            "column": 22,
+            "row": 157
+          }
+        }
+      ],
+      "message": "Remove unnecessary `int` call"
+    },
+    "location": {
+      "column": 22,
+      "row": 157
+    },
+    "message": "Value being cast to `int` is already an integer",
+    "name": "unnecessary-cast-to-int",
+    "noqa_row": 157,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-cast-to-int"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 42,
+      "row": 15
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\evaluate.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import json\nimport time\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\nfrom sklearn.metrics import (\n    brier_score_loss,\n    precision_recall_fscore_support,\n    roc_auc_score,\n)\nfrom sklearn.model_selection import GroupKFold\n\nfrom app.modules.multiscan.analyzer import analyze_text\nfrom app.modules.multiscan.ml import normalize_for_ml\nfrom ml.train import DATA, build_pipeline\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 4
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 4,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "RUF046",
+    "end_location": {
+      "column": 29,
+      "row": 57
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\evaluate.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "len(df)",
+          "end_location": {
+            "column": 29,
+            "row": 57
+          },
+          "location": {
+            "column": 17,
+            "row": 57
+          }
+        }
+      ],
+      "message": "Remove unnecessary `int` call"
+    },
+    "location": {
+      "column": 17,
+      "row": 57
+    },
+    "message": "Value being cast to `int` is already an integer",
+    "name": "unnecessary-cast-to-int",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-cast-to-int"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 118,
+      "row": 30
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\make_synthetic.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"bank\": random.choice(BANKS), \"hosp\": random.choice(HOSP), \"merch\": random.choice(MERCH), \"name\": random.choice(NAMES),\n                \"date\": random.choice(DATES), \"amt\": random.choice([499, 1200, 2500, 4999, 15000, 48000]),\n                \"amt2\": random.choice([3200, 18450, 76000]), \"fee\": random.choice([299, 500, 999, 1500, 2100]),\n                \"n\": n, \"n2\": random.randint(10, 99), \"r\": random.choice(\"abxz\"),\n                \"x\": random.choice([\"sbi\", \"hdfc\", \"icici\", \"amazon\", \"paytm\", \"india-post\", \"courier\", \"claimnow\"]),\n                \"phone\": \"98\" + \"\".join(random.choice(\"0123456789\") for _ in range(8)),\n                \"upi\": random.choice([\"rahul99@okaxis\", \"help.desk@ybl\", \"kumar123@paytm\", \"payme@oksbi\"]),\n                \"otp\": random.randint(100000, 999999), \"track\": \"AB\" + str(random.randint(10**8, 10**9 - 1)),\n                \"link\": random.choice(BAD), \"safelink\": random.choice(GOOD), \"country\": random.choice([\"UK\", \"USA\", \"Dubai\"])}",
+          "end_location": {
+            "column": 118,
+            "row": 30
+          },
+          "location": {
+            "column": 12,
+            "row": 22
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 12,
+      "row": 22
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 22,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 80,
+      "row": 14
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\prepare_screenshots.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from pathlib import Path\n\nimport pandas as pd\n\nfrom app.modules.multiscan.extract.images import decode_image, read_qr, run_ocr\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 11
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 57
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\prepare_screenshots.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 57
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 58,
+      "row": 13
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\train_all.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from ml.train import main as train_messages\nfrom ml.train_screenshot import main as train_screenshots\nfrom ml.train_url import main as train_urls\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 11
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 69,
+      "row": 14
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\train_screenshot.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from pathlib import Path\n\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import FeatureUnion, make_pipeline\n\nfrom app.modules.multiscan.ml import SCREENSHOT_MODEL_PATH, normalize_screenshot_text\nfrom ml.common import fit_save, grouped_holdout, read_binary_dataset\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 7
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 7,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 20,
+      "row": 11
+    },
+    "filename": "D:\\CYBERQUENCE AI\\backend\\ml\\train_url.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Remove unused import: `pandas`"
+    },
+    "location": {
+      "column": 18,
+      "row": 11
+    },
+    "message": "`pandas` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  }
+]

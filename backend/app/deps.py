@@ -14,7 +14,11 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login-form", auto_error=False)
 
 
-def get_current_user(request: Request, bearer: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def get_current_user(
+    request: Request,
+    bearer: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
     """Authenticate with the HttpOnly session cookie (browser) or an Authorization header (Swagger/tests).
     Cookie-authenticated state-changing requests must also carry a matching X-CSRF-Token header."""
     cookie = request.cookies.get(SESSION_COOKIE)
@@ -23,8 +27,11 @@ def get_current_user(request: Request, bearer: str | None = Depends(oauth2_schem
     user_id = decode_token(token) if token else None
     user = db.get(User, user_id) if user_id else None
     if not user or not user.is_active:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired session",
-                            headers={"WWW-Authenticate": "Bearer"})
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Invalid or expired session",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if via_cookie and request.method not in SAFE_METHODS:
         sent = request.headers.get("x-csrf-token", "")
         if not hmac.compare_digest(sent, csrf_token_for(cookie)):

@@ -1,5 +1,6 @@
 """Safe-upload checks. We never trust the file name, extension or browser-supplied MIME type:
 the file's own first bytes (magic numbers) decide what it is."""
+
 from dataclasses import dataclass
 
 MB = 1024 * 1024
@@ -16,8 +17,8 @@ class UploadError(Exception):
 
 @dataclass(frozen=True)
 class Sniffed:
-    family: str   # image | pdf | audio
-    fmt: str      # png, jpeg, webp, pdf, wav, mp3, m4a, ogg, flac
+    family: str  # image | pdf | audio
+    fmt: str  # png, jpeg, webp, pdf, wav, mp3, m4a, ogg, flac
 
 
 def sniff(data: bytes) -> Sniffed | None:
@@ -45,14 +46,18 @@ def sniff(data: bytes) -> Sniffed | None:
 
 def _sniff_document(data: bytes) -> Sniffed | None:
     if data[:4] == b"PK\x03\x04":
-        return Sniffed("document", "docx")      # confirmed to be a Word package by the extractor
+        return Sniffed(
+            "document", "docx"
+        )  # confirmed to be a Word package by the extractor
     if sniff(data) is None and b"\x00" not in data[:4096]:
         try:
             data[:4096].decode("utf-8")
             return Sniffed("document", "txt")
         except UnicodeDecodeError:
             try:
-                data[:4000].decode("utf-8")  # a multi-byte character may be cut at the 4096 boundary
+                data[:4000].decode(
+                    "utf-8"
+                )  # a multi-byte character may be cut at the 4096 boundary
                 return Sniffed("document", "txt")
             except UnicodeDecodeError:
                 return None
@@ -64,9 +69,14 @@ def validate_upload(data: bytes, expected_family: str) -> Sniffed:
         raise UploadError("The file is empty.")
     limit = LIMITS[expected_family]
     if len(data) > limit:
-        raise UploadError(f"File too large. Maximum for this type is {limit // MB} MB.", 413)
+        raise UploadError(
+            f"File too large. Maximum for this type is {limit // MB} MB.", 413
+        )
     s = _sniff_document(data) if expected_family == "document" else sniff(data)
     if s is None or s.family != expected_family:
-        raise UploadError(f"Unsupported or mismatched file. Expected a {expected_family} file "
-                          f"(images: PNG/JPEG/WebP, PDF, Word DOCX or plain TXT, audio: WAV/MP3/M4A/OGG/FLAC).", 415)
+        raise UploadError(
+            f"Unsupported or mismatched file. Expected a {expected_family} file "
+            f"(images: PNG/JPEG/WebP, PDF, Word DOCX or plain TXT, audio: WAV/MP3/M4A/OGG/FLAC).",
+            415,
+        )
     return s

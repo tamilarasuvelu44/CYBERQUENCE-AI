@@ -7,21 +7,23 @@ DEV_KEY = "dev-only-insecure-key-change-me"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    environment: str = "development"           # development | production
+    environment: str = "development"  # development | production
     secret_key: str = DEV_KEY
     database_url: str = "sqlite:///./cyberquence.db"
     access_token_minutes: int = 60
     cors_origins: str = "http://localhost:5173"
     algorithm: str = "HS256"
     allowed_hosts: str = "localhost,127.0.0.1,testserver"
-    cookie_secure: bool | None = None          # None = secure in production, not in development
-    auto_create_tables: bool | None = None     # None = on in development, off in production (use Alembic)
+    cookie_secure: bool | None = None  # None = secure in production, not in development
+    auto_create_tables: bool | None = (
+        None  # None = on in development, off in production (use Alembic)
+    )
     max_failed_logins: int = 5
     lockout_minutes: int = 15
     max_body_mb: int = 30
     purge_interval_hours: int = 6
     audit_retention_days: int = 365
-    frontend_dist: str = ""                    # folder with the built React app (set in Docker)
+    frontend_dist: str = ""  # folder with the built React app (set in Docker)
     log_level: str = "INFO"
 
     @field_validator("database_url")
@@ -30,7 +32,7 @@ class Settings(BaseSettings):
         # Render/Heroku style URLs -> SQLAlchemy + psycopg 3
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+psycopg://" + v[len(prefix):]
+                return "postgresql+psycopg://" + v[len(prefix) :]
         return v
 
     @property
@@ -43,7 +45,11 @@ class Settings(BaseSettings):
 
     @property
     def create_tables(self) -> bool:
-        return (not self.is_prod) if self.auto_create_tables is None else self.auto_create_tables
+        return (
+            (not self.is_prod)
+            if self.auto_create_tables is None
+            else self.auto_create_tables
+        )
 
     @property
     def cors_list(self) -> list[str]:
@@ -57,9 +63,13 @@ class Settings(BaseSettings):
         """Refuse to start in production with unsafe defaults."""
         if self.is_prod:
             if self.secret_key == DEV_KEY or len(self.secret_key) < 32:
-                raise RuntimeError("SECRET_KEY must be set to a random value of at least 32 characters in production.")
+                raise RuntimeError(
+                    "SECRET_KEY must be set to a random value of at least 32 characters in production."
+                )
             if self.database_url.startswith("sqlite"):
-                raise RuntimeError("Use PostgreSQL (DATABASE_URL) in production; SQLite is for local development only.")
+                raise RuntimeError(
+                    "Use PostgreSQL (DATABASE_URL) in production; SQLite is for local development only."
+                )
 
 
 settings = Settings()

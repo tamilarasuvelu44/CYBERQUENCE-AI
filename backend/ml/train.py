@@ -1,5 +1,6 @@
 """Train the TF-IDF + logistic regression text classifier on the synthetic set.
 Run from the backend folder:  python -m ml.train"""
+
 import json
 from pathlib import Path
 
@@ -16,7 +17,9 @@ DATA = Path(__file__).parent / "data" / "synthetic_messages.csv"
 
 def build_pipeline():
     return make_pipeline(
-        TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=20000),
+        TfidfVectorizer(
+            ngram_range=(1, 2), min_df=2, sublinear_tf=True, max_features=20000
+        ),
         LogisticRegression(C=2.0, class_weight="balanced", max_iter=1000),
     )
 
@@ -27,7 +30,12 @@ def main():
     model = build_pipeline().fit(X, df["label"])
     MODEL_PATH.parent.mkdir(exist_ok=True)
     joblib.dump(model, MODEL_PATH)
-    meta = {"rows": len(df), "campaigns": int(df["campaign"].nunique()), "data": "synthetic", "note": "trained on all campaigns; see ml/evaluate.py for held-out-campaign results"}
+    meta = {
+        "rows": len(df),
+        "campaigns": int(df["campaign"].nunique()),
+        "data": "synthetic",
+        "note": "trained on all campaigns; see ml/evaluate.py for held-out-campaign results",
+    }
     (MODEL_PATH.parent / "text_clf.meta.json").write_text(json.dumps(meta, indent=2))
     print(f"Saved model to {MODEL_PATH} ({len(df)} rows)")
 

@@ -1,0 +1,4 @@
+torch
+transformers==4.44.2
+huggingface_hub>=0.23.2,<1.0
+safetensors

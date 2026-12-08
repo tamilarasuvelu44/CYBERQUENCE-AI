@@ -1,9 +1,15 @@
 import re
-
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class RegisterIn(BaseModel):
@@ -94,6 +100,7 @@ class ExtractOut(BaseModel):
 
 class MultimodalIn(BaseModel):
     """The (possibly user-edited) extracted text plus file-level findings from the extraction step."""
+
     source: Literal["image", "pdf", "audio", "document"]
     text: str = Field(default="", max_length=20_000)
     flags: list[str] = Field(default_factory=list, max_length=10)

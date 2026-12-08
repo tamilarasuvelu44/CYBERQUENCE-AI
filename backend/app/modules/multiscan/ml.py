@@ -1,13 +1,15 @@
 """Lightweight ML text classifier (TF-IDF + logistic regression). Loaded lazily from backend/models/."""
+
 import logging
 import re
 from pathlib import Path
-from typing import Callable
 
 logger = logging.getLogger("cyberquence.ml")
 MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "text_clf.joblib"
 URL_MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "url_clf.joblib"
-SCREENSHOT_MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "screenshot_clf.joblib"
+SCREENSHOT_MODEL_PATH = (
+    Path(__file__).resolve().parents[3] / "models" / "screenshot_clf.joblib"
+)
 _model = None
 _tried = False
 _url_model = None
@@ -15,7 +17,7 @@ _url_tried = False
 _screenshot_model = None
 _screenshot_tried = False
 
-_URL = re.compile(r"(?:https?://|www\.)\S+", re.I)
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
 
 def normalize_for_ml(text: str) -> str:
@@ -39,6 +41,7 @@ def _load_artifact(path: Path, logger_name: str) -> object | None:
         return None
     try:
         import joblib
+
         return joblib.load(path)
     except Exception:
         logger.exception("Could not load ML model at %s", path)
@@ -51,10 +54,14 @@ def load_model():
         return _model
     _tried = True
     if not MODEL_PATH.exists():
-        logger.warning("ML model not found at %s - running rules-only. Train it with: python -m ml.train", MODEL_PATH)
+        logger.warning(
+            "ML model not found at %s - running rules-only. Train it with: python -m ml.train",
+            MODEL_PATH,
+        )
         return None
     try:
         import joblib
+
         _model = joblib.load(MODEL_PATH)
     except Exception:  # corrupted file or sklearn version mismatch
         logger.exception("Could not load ML model; running rules-only")
@@ -116,13 +123,57 @@ def predict_screenshot_proba(text: str) -> float | None:
     return float(m.predict_proba([normalize_screenshot_text(text)])[0][1])
 
 
+
 def status() -> dict:
-    text_meta = MODEL_PATH.with_name(MODEL_PATH.stem + ".meta.json")
-    url_meta = URL_MODEL_PATH.with_name(URL_MODEL_PATH.stem + ".meta.json")
-    screenshot_meta = SCREENSHOT_MODEL_PATH.with_name(SCREENSHOT_MODEL_PATH.stem + ".meta.json")
+    text_meta = MODEL_PATH.with_name(
+        MODEL_PATH.stem + ".meta.json"
+    )
+
+    url_meta = URL_MODEL_PATH.with_name(
+        URL_MODEL_PATH.stem + ".meta.json"
+    )
+
+    screenshot_meta = SCREENSHOT_MODEL_PATH.with_name(
+        SCREENSHOT_MODEL_PATH.stem + ".meta.json"
+    )
+
+    try:
+        from .urlbert_detector import model_status
+        urlbert_info = model_status()
+    except Exception:
+        logger.exception("Could not inspect URLBERT status")
+        urlbert_info = {
+            "model": "URLBERT-Tiny-v4",
+            "available": False,
+            "loaded": False,
+            "path": None,
+            "device": "cpu"
+        }
+
+    versions = [
+        v for v in model_version().split(" + ")
+        if v and v != "none"
+    ]
+
+    if urlbert_info["available"]:
+        versions.append("urlbert-tiny-v4")
+
     return {
-        "message": {"loaded": load_model() is not None, "path": str(MODEL_PATH), "metadata_present": text_meta.exists()},
-        "url": {"loaded": load_url_model() is not None, "path": str(URL_MODEL_PATH), "metadata_present": url_meta.exists()},
-        "screenshot": {"loaded": load_screenshot_model() is not None, "path": str(SCREENSHOT_MODEL_PATH), "metadata_present": screenshot_meta.exists()},
-        "model_version": model_version(),
+        "message": {
+            "loaded": load_model() is not None,
+            "path": str(MODEL_PATH),
+            "metadata_present": text_meta.exists(),
+        },
+        "url": {
+            "loaded": load_url_model() is not None,
+            "path": str(URL_MODEL_PATH),
+            "metadata_present": url_meta.exists(),
+        },
+        "urlbert": urlbert_info,
+        "screenshot": {
+            "loaded": load_screenshot_model() is not None,
+            "path": str(SCREENSHOT_MODEL_PATH),
+            "metadata_present": screenshot_meta.exists(),
+        },
+        "model_version": " + ".join(versions) if versions else "none",
     }

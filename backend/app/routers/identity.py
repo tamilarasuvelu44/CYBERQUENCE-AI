@@ -33,25 +33,43 @@ def graph(user: User = Depends(get_current_user), db: Session = Depends(get_db))
     """Relationship graph of YOUR saved scans: events, identifiers, claimed organisations and claim-vs-contact checks."""
     trusted = load_trusted(db, user)
     g = build_graph(load_events(db, user), trusted, trusted_ignore(trusted))
-    g["legend"] = {"status": {
-        "matches_user_trusted_record": "Matches a contact you recorded as official (user-supplied, not independently verified)",
-        "conflicts_with_user_trusted_record": "Differs from the contact you recorded as official",
-        "consistent_with_builtin_domain_list": "On this tool's short built-in list of official domains (not verification)",
-        "inconsistent_with_builtin_domain_list": "Not on the built-in list (the list is incomplete; not proof)",
-        "unverified": "Nothing available to compare against"}}
+    g["legend"] = {
+        "status": {
+            "matches_user_trusted_record": "Matches a contact you recorded as official (user-supplied, not independently verified)",
+            "conflicts_with_user_trusted_record": "Differs from the contact you recorded as official",
+            "consistent_with_builtin_domain_list": "On this tool's short built-in list of official domains (not verification)",
+            "inconsistent_with_builtin_domain_list": "Not on the built-in list (the list is incomplete; not proof)",
+            "unverified": "Nothing available to compare against",
+        }
+    }
     return g
 
 
 @router.get("/trusted", response_model=list[TrustedOut])
 def list_trusted(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return db.scalars(select(TrustedContact).where(TrustedContact.user_id == user.id).order_by(TrustedContact.created_at.desc())).all()
+    return db.scalars(
+        select(TrustedContact)
+        .where(TrustedContact.user_id == user.id)
+        .order_by(TrustedContact.created_at.desc())
+    ).all()
 
 
 @router.post("/trusted", response_model=TrustedOut, status_code=201)
-def add_trusted(request: Request, data: TrustedIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_trusted(
+    request: Request,
+    data: TrustedIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     if len(user.trusted_contacts) >= MAX_TRUSTED:
         raise HTTPException(409, f"Limit of {MAX_TRUSTED} trusted contacts reached")
-    row = TrustedContact(user_id=user.id, org=data.org.strip().lower(), kind=data.kind, value=_norm(data.kind, data.value), note=data.note.strip())
+    row = TrustedContact(
+        user_id=user.id,
+        org=data.org.strip().lower(),
+        kind=data.kind,
+        value=_norm(data.kind, data.value),
+        note=data.note.strip(),
+    )
     db.add(row)
     db.commit()
     db.refresh(row)
@@ -60,7 +78,12 @@ def add_trusted(request: Request, data: TrustedIn, user: User = Depends(get_curr
 
 
 @router.delete("/trusted/{item_id}", status_code=204)
-def delete_trusted(request: Request, item_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_trusted(
+    request: Request,
+    item_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     row = db.get(TrustedContact, item_id)
     if not row or row.user_id != user.id:
         raise HTTPException(404, "Not found")

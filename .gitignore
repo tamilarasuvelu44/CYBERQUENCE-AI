@@ -5,3 +5,4 @@ node_modules/
 *.db
 backups/
 dist/
+backend/models/urlbert_tiny_v4/

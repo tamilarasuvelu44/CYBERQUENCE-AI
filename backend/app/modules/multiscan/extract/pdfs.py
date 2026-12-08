@@ -1,5 +1,6 @@
 """PDF text extraction with pypdf (pure Python). The PDF is never rendered or executed.
 Active-content markers are only *detected* (looked up by name), never run."""
+
 import io
 import logging
 
@@ -13,11 +14,15 @@ MAX_CHARS = 20_000
 def extract_pdf(data: bytes) -> dict:
     from pypdf import PdfReader
     from pypdf.errors import PdfReadError
+
     try:
         reader = PdfReader(io.BytesIO(data), strict=False)
         if reader.is_encrypted:
-            raise UploadError("This PDF is password-protected. Remove the password yourself and upload it again; "
-                              "this tool will not try to open encrypted files.", 422)
+            raise UploadError(
+                "This PDF is password-protected. Remove the password yourself and upload it again; "
+                "this tool will not try to open encrypted files.",
+                422,
+            )
         n_pages = len(reader.pages)
     except UploadError:
         raise
@@ -55,7 +60,17 @@ def extract_pdf(data: bytes) -> dict:
     text = "\n".join(parts).strip()
     truncated = n_pages > MAX_PAGES or len(text) > MAX_CHARS
     if truncated:
-        warnings.append(f"Only the first {MAX_PAGES} pages / {MAX_CHARS} characters were read.")
+        warnings.append(
+            f"Only the first {MAX_PAGES} pages / {MAX_CHARS} characters were read."
+        )
     if not text:
-        warnings.append("No selectable text found. This may be a scanned PDF; take a screenshot of the page and use the image scanner (OCR).")
-    return {"text": text[:MAX_CHARS], "page_count": n_pages, "flags": sorted(set(flags)), "warnings": warnings, "truncated": truncated}
+        warnings.append(
+            "No selectable text found. This may be a scanned PDF; take a screenshot of the page and use the image scanner (OCR)."
+        )
+    return {
+        "text": text[:MAX_CHARS],
+        "page_count": n_pages,
+        "flags": sorted(set(flags)),
+        "warnings": warnings,
+        "truncated": truncated,
+    }

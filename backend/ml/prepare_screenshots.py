@@ -1,4 +1,3 @@
-
 """OCR local screenshot folders and build ml/data/screenshots.csv.
 
 Expected structure:
@@ -8,7 +7,9 @@ ml/data/screenshots/
 
 Install requirements-ocr.txt first. Files are processed locally and are not uploaded.
 """
+
 from pathlib import Path
+
 import pandas as pd
 
 from app.modules.multiscan.extract.images import decode_image, read_qr, run_ocr
@@ -28,7 +29,11 @@ def main():
             raise FileNotFoundError(
                 f"Missing {class_dir}. Create legitimate/ and phishing/ screenshot folders."
             )
-        candidates = [p for p in class_dir.rglob("*") if p.is_file() and p.suffix.lower() in EXTENSIONS]
+        candidates = [
+            p
+            for p in class_dir.rglob("*")
+            if p.is_file() and p.suffix.lower() in EXTENSIONS
+        ]
         if not candidates:
             raise ValueError(f"No screenshot files found under {class_dir}")
 
@@ -45,14 +50,18 @@ def main():
                     continue
 
                 relative = image_path.relative_to(class_dir)
-                site_group = relative.parts[0] if len(relative.parts) > 1 else image_path.stem
-                records.append({
-                    "text": combined,
-                    "label": label,
-                    "site_group": site_group,
-                    "source_file": str(relative).replace("\\", "/"),
-                    "ocr_confidence": confidence,
-                })
+                site_group = (
+                    relative.parts[0] if len(relative.parts) > 1 else image_path.stem
+                )
+                records.append(
+                    {
+                        "text": combined,
+                        "label": label,
+                        "site_group": site_group,
+                        "source_file": str(relative).replace("\\", "/"),
+                        "ocr_confidence": confidence,
+                    }
+                )
                 print("Processed:", image_path.name)
             except Exception as exc:
                 failures.append((str(image_path), str(exc)))

@@ -1,14 +1,13 @@
-
 """Train the dedicated raw-URL classifier.
 
 Dataset: ml/data/urls.csv
 Required columns: url,label. Recommended optional column: domain_group.
 URLs are parsed as strings only; this trainer never visits or resolves submitted URLs.
 """
+
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -62,10 +61,19 @@ def main():
     y = df["label"]
     train_idx, test_idx, strategy = grouped_holdout(df, "domain_group")
     return fit_save(
-        build_pipeline(), X, y, df, train_idx, test_idx,
-        URL_MODEL_PATH, "url_char_tfidf_logistic_regression",
-        DATA, strategy,
-        ["Offline lexical model only: no DNS, WHOIS, certificate, page-content or reputation lookup."],
+        build_pipeline(),
+        X,
+        y,
+        df,
+        train_idx,
+        test_idx,
+        URL_MODEL_PATH,
+        "url_char_tfidf_logistic_regression",
+        DATA,
+        strategy,
+        [
+            "Offline lexical model only: no DNS, WHOIS, certificate, page-content or reputation lookup."
+        ],
     )
 
 

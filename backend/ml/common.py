@@ -1,9 +1,9 @@
-
 """Shared validation, grouped splitting and evaluation helpers for local ML training."""
+
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -11,18 +11,20 @@ import pandas as pd
 import sklearn
 from sklearn.metrics import (
     accuracy_score,
+    brier_score_loss,
     classification_report,
     confusion_matrix,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
-    brier_score_loss,
 )
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
 
-def read_binary_dataset(path: Path, text_column: str, group_column: str | None = None) -> pd.DataFrame:
+def read_binary_dataset(
+    path: Path, text_column: str, group_column: str | None = None
+) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"Dataset not found: {path}\n"
@@ -32,9 +34,13 @@ def read_binary_dataset(path: Path, text_column: str, group_column: str | None =
     required = {text_column, "label"}
     missing = required - set(df.columns)
     if missing:
-        raise ValueError(f"{path.name} is missing columns: {', '.join(sorted(missing))}")
+        raise ValueError(
+            f"{path.name} is missing columns: {', '.join(sorted(missing))}"
+        )
 
-    keep = [text_column, "label"] + ([group_column] if group_column and group_column in df.columns else [])
+    keep = [text_column, "label"] + (
+        [group_column] if group_column and group_column in df.columns else []
+    )
     df = df[keep].dropna(subset=[text_column, "label"]).copy()
     df[text_column] = df[text_column].astype(str).str.strip()
     df = df[df[text_column] != ""]
@@ -80,7 +86,9 @@ def grouped_holdout(
             )
 
         for seed in range(42, 242):
-            splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
+            splitter = GroupShuffleSplit(
+                n_splits=1, test_size=test_size, random_state=seed
+            )
             train_idx, test_idx = next(splitter.split(df, y, groups))
             if len(set(y[train_idx])) == 2 and len(set(y[test_idx])) == 2:
                 if set(groups[train_idx]).isdisjoint(set(groups[test_idx])):
@@ -119,8 +127,12 @@ def evaluate_model(model, X_test, y_test) -> dict:
         "brier_score": round(float(brier_score_loss(y_test, probs)), 4),
         "confusion_matrix": confusion_matrix(y_test, preds, labels=[0, 1]).tolist(),
         "classification_report": classification_report(
-            y_test, preds, labels=[0, 1], target_names=["legitimate", "phishing"],
-            zero_division=0, output_dict=True
+            y_test,
+            preds,
+            labels=[0, 1],
+            target_names=["legitimate", "phishing"],
+            zero_division=0,
+            output_dict=True,
         ),
     }
 
@@ -145,17 +157,20 @@ def fit_save(
 
     model_path.parent.mkdir(parents=True, exist_ok=True)
     import joblib
+
     joblib.dump(model, model_path)
 
     metadata = {
         "model": model_name,
         "dataset": dataset_path.name,
         "dataset_source": "user-provided local labelled data",
-        "trained_at_utc": datetime.now(timezone.utc).isoformat(),
-        "rows_after_deduplication": int(len(df)),
-        "train_rows": int(len(train_idx)),
-        "test_rows": int(len(test_idx)),
-        "class_counts": {str(int(k)): int(v) for k, v in df["label"].value_counts().to_dict().items()},
+        "trained_at_utc": datetime.now(UTC).isoformat(),
+        "rows_after_deduplication": len(df),
+        "train_rows": len(train_idx),
+        "test_rows": len(test_idx),
+        "class_counts": {
+            str(int(k)): int(v) for k, v in df["label"].value_counts().to_dict().items()
+        },
         "split_strategy": split_strategy,
         "threshold": 0.5,
         "scikit_learn": sklearn.__version__,

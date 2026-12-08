@@ -1,6 +1,15 @@
+from pathlib import Path
+
 from app.modules.multiscan import analyzer
 from app.modules.multiscan import ml
 from app.modules.multiscan.fusion import fuse
+
+
+def test_classifier_artifacts_use_backend_models_directory():
+    expected_directory = Path(__file__).resolve().parents[1] / "models"
+    assert ml.MODEL_PATH.parent == expected_directory
+    assert ml.URL_MODEL_PATH.parent == expected_directory
+    assert ml.SCREENSHOT_MODEL_PATH.parent == expected_directory
 
 
 def test_url_model_is_used_as_a_supporting_signal(monkeypatch):

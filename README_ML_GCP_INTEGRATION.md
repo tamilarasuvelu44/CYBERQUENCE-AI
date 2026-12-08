@@ -56,6 +56,22 @@ The script writes:
 
 The bundled message dataset is synthetic. Its scores are a pipeline check, not real-world performance. Do not claim production accuracy until evaluated on a separately sourced and independently labelled test set.
 
+## Download and test URLBERT Tiny v4 independently
+
+Before integrating the checkpoint into the application, install its optional
+dependencies and download it locally from `backend/`:
+
+```powershell
+pip install -r requirements-transformer.txt
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='CrabInHoney/urlbert-tiny-v4-phishing-classifier', local_dir='models/urlbert_tiny_v4')"
+Get-ChildItem "models\urlbert_tiny_v4" -Force
+python test_pretrained_url.py
+```
+
+This only downloads and runs the standalone smoke test; it does not change the
+application model loader. The model card reports its own dataset evaluation
+metrics, which are not a guarantee of real-world detection performance.
+
 ## Test locally
 
 From `backend/`:

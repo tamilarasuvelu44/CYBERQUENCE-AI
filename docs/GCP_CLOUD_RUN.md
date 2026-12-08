@@ -102,7 +102,7 @@ gcloud secrets add-iam-policy-binding cyberquence-database-url `
 
 The standard Dockerfile already builds the React frontend and copies the FastAPI backend. The `INSTALL_OCR` build argument installs RapidOCR and OpenCV without pulling in the separate speech-recognition stack.
 
-Make sure `.dockerignore` does not exclude `backend/models/*.joblib`.
+The trained artifacts in `backend/models/` are included in the Docker build context.
 
 ```powershell
 gcloud builds submit --config cloudbuild-ocr.yaml .

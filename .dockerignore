@@ -3,6 +3,5 @@
 **/.venv
 **/*.db
 **/.env
-backend/models/*.joblib
 frontend/dist
 .git

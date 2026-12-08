@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -12,7 +12,12 @@ from ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user
 from ..limiter import limiter
 from ..models import ConsentRecord, User, utcnow
 from ..schemas import LoginIn, RegisterIn, TokenOut, UserOut
-from ..security import create_access_token, csrf_token_for, hash_password, verify_password
+from ..security import (
+    create_access_token,
+    csrf_token_for,
+    hash_password,
+    verify_password,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -21,25 +26,50 @@ _DUMMY_HASH = hash_password("dummy-password-for-timing")
 
 
 def _aware(dt: datetime) -> datetime:
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 def _start_session(response: Response, user: User) -> TokenOut:
     token = create_access_token(user.id)
     max_age = settings.access_token_minutes * 60
-    response.set_cookie(SESSION_COOKIE, token, max_age=max_age, httponly=True, secure=settings.secure_cookies, samesite="lax", path="/")
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=max_age,
+        httponly=True,
+        secure=settings.secure_cookies,
+        samesite="lax",
+        path="/",
+    )
     # readable by the page's JavaScript on purpose: it is echoed back in a header (double-submit CSRF defence)
-    response.set_cookie(CSRF_COOKIE, csrf_token_for(token), max_age=max_age, httponly=False, secure=settings.secure_cookies, samesite="lax", path="/")
+    response.set_cookie(
+        CSRF_COOKIE,
+        csrf_token_for(token),
+        max_age=max_age,
+        httponly=False,
+        secure=settings.secure_cookies,
+        samesite="lax",
+        path="/",
+    )
     return TokenOut(access_token=token, user=UserOut.model_validate(user))
 
 
 @router.post("/register", response_model=TokenOut, status_code=201)
 @limiter.limit("5/minute")
-def register(request: Request, response: Response, data: RegisterIn, db: Session = Depends(get_db)):
+def register(
+    request: Request,
+    response: Response,
+    data: RegisterIn,
+    db: Session = Depends(get_db),
+):
     email = data.email.lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
-    user = User(email=email, full_name=data.full_name.strip(), password_hash=hash_password(data.password))
+    user = User(
+        email=email,
+        full_name=data.full_name.strip(),
+        password_hash=hash_password(data.password),
+    )
     user.consents.append(ConsentRecord(purpose="terms", granted=True))
     db.add(user)
     db.commit()
@@ -53,7 +83,10 @@ def _authenticate(db: Session, request: Request, email: str, password: str) -> U
     now = utcnow()
     if user and user.locked_until and _aware(user.locked_until) > now:
         audit(db, "login_blocked_locked", user.id, request)
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many failed attempts. Try again in a few minutes.")
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many failed attempts. Try again in a few minutes.",
+        )
     ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
     if not user or not ok or not user.is_active:
         if user:
@@ -72,15 +105,26 @@ def _authenticate(db: Session, request: Request, email: str, password: str) -> U
 
 @router.post("/login", response_model=TokenOut)
 @limiter.limit("10/minute")
-def login(request: Request, response: Response, data: LoginIn, db: Session = Depends(get_db)):
-    return _start_session(response, _authenticate(db, request, data.email, data.password))
+def login(
+    request: Request, response: Response, data: LoginIn, db: Session = Depends(get_db)
+):
+    return _start_session(
+        response, _authenticate(db, request, data.email, data.password)
+    )
 
 
 @router.post("/login-form", response_model=TokenOut, include_in_schema=False)
 @limiter.limit("10/minute")
-def login_form(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login_form(
+    request: Request,
+    response: Response,
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
     """Lets the Swagger 'Authorize' button work."""
-    return _start_session(response, _authenticate(db, request, form.username, form.password))
+    return _start_session(
+        response, _authenticate(db, request, form.username, form.password)
+    )
 
 
 @router.post("/logout", status_code=204)

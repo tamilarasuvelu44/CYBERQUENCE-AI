@@ -13,7 +13,12 @@ router = APIRouter(prefix="/api/account", tags=["account"])
 
 
 @router.put("/profile", response_model=UserOut)
-def update_profile(request: Request, data: ProfileIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_profile(
+    request: Request,
+    data: ProfileIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     user.full_name = data.full_name.strip()
     db.commit()
     audit(db, "profile_updated", user.id, request)
@@ -22,7 +27,12 @@ def update_profile(request: Request, data: ProfileIn, user: User = Depends(get_c
 
 @router.post("/password", status_code=204)
 @limiter.limit("5/minute")
-def change_password(request: Request, data: PasswordChangeIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def change_password(
+    request: Request,
+    data: PasswordChangeIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     if not verify_password(data.current_password, user.password_hash):
         audit(db, "password_change_failed", user.id, request)
         raise HTTPException(403, "Current password is incorrect")

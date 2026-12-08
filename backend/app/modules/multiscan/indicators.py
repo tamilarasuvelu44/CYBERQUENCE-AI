@@ -1,4 +1,5 @@
 """Shared data structure for one piece of observed evidence."""
+
 from dataclasses import asdict, dataclass
 
 
@@ -7,9 +8,11 @@ class Indicator:
     id: str
     category: str
     description: str
-    weight: float          # contribution to the rule score, 0..1
-    evidence: str          # short snippet / value actually observed in the input
-    strong: bool = False   # strong = meaningful on its own (not just urgency, a link, etc.)
+    weight: float  # contribution to the rule score, 0..1
+    evidence: str  # short snippet / value actually observed in the input
+    strong: bool = (
+        False  # strong = meaningful on its own (not just urgency, a link, etc.)
+    )
     kind: str = "observed"  # observed = literally present in the input
 
     def to_dict(self) -> dict:

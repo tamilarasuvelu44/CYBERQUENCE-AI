@@ -1,5 +1,6 @@
 """Admin helper.  Usage:  python -m app.manage promote someone@example.com
 The person must already have registered. Admin is never granted through the public API."""
+
 import sys
 
 from sqlalchemy import select
