@@ -19,10 +19,10 @@ flowchart LR
 ## Deployment
 ```mermaid
 flowchart TB
-  B[Browser] -- HTTPS --> P[Platform proxy / TLS]
-  P --> App[Container: FastAPI + built React app]
-  App --> DB[(PostgreSQL)]
-  App -.optional.-> TI[Threat-intel adapter: not implemented]
+  V[Vercel frontend] -- HTTPS / API --> R[Render FastAPI backend]
+  R --> M[Rules + extraction + ML modules]
+  R --> DB[(Supabase PostgreSQL)]
+  R -.optional.-> Redis[(Upstash Redis)]
 ```
 
 ## Database (ER)

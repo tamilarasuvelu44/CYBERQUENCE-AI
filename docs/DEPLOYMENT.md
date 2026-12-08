@@ -23,15 +23,29 @@ docker compose exec app python -m app.manage promote you@example.com
 - After you change `app/models.py`: `cd backend; alembic revision --autogenerate -m "describe change"`, review the generated file, commit it.
 - Existing dev database you want to keep: `alembic stamp 0001` only if its tables already match; otherwise start fresh.
 
-## 3. Cloud options
-| Option | Good for | Watch out for |
-|---|---|---|
-| Docker Compose on your laptop | Live demo, no cost, no network risk | Not reachable by others |
-| Render (Docker web service + Render Postgres) | Quick public demo | Free web services spin down after 15 min idle; free Postgres expires after 30 days, is 1 GB and has no backups; free services have no persistent disk |
-| Google Cloud Run | Scale-to-zero container with an always-free monthly quota | A billing account is required; the free quota covers compute and requests, not a database, so check what a managed Postgres would cost |
+## 3. Supported cloud architecture
 
-Render steps (demo): push the repo to GitHub; New → Postgres (free); New → Web Service → "Docker" → root `Dockerfile`; set environment variables `ENVIRONMENT=production`, `SECRET_KEY`, `DATABASE_URL` (link the database; `postgres://` is accepted and converted), `ALLOWED_HOSTS=<your-service>.onrender.com`. HTTPS is provided by the platform, so leave `COOKIE_SECURE` unset (secure by default in production).
-Because a free Postgres expires, **export your demo data (`scripts/backup.sh`) before day 30**, or use the laptop deployment for the final viva.
+The project uses its existing providers:
+
+```mermaid
+flowchart LR
+  V[Vercel frontend] --> R[Render FastAPI backend]
+  R --> M[Existing ML detection modules]
+  R --> S[(Supabase PostgreSQL)]
+  R -. where configured .-> U[(Upstash Redis)]
+```
+
+Vercel serves the React/Vite frontend. Render hosts the FastAPI application and ML inference APIs. Supabase is the persistent database. Upstash Redis is used only for caching, rate limiting or temporary data where its existing configuration is active.
+
+Render steps:
+1. Push the repository to GitHub.
+2. Create a Supabase PostgreSQL database and use its connection URL for `DATABASE_URL`.
+3. Create a Render Docker web service from the repository root.
+4. Set `ENVIRONMENT=production`, `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, and `CORS_ORIGINS`.
+5. Set `VITE_API_BASE_URL` in Vercel to the public Render origin.
+6. Configure the Vercel frontend origin as the Render CORS origin.
+
+Keep database, Redis and application secrets on Render only. Never expose service-role keys or Redis credentials in Vercel environment variables that are prefixed for browser use.
 
 ## 4. Backup and recovery
 - Backup: `.\scripts\backup.ps1` creates `backups\cyberquence-<time>.dump` (PostgreSQL custom format).

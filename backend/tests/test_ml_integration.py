@@ -14,7 +14,12 @@ def test_classifier_artifacts_use_backend_models_directory():
 
 def test_url_model_is_used_as_a_supporting_signal(monkeypatch):
     monkeypatch.setattr(ml, "predict_url_proba", lambda _url: 0.91)
+    monkeypatch.setattr(
+        "app.modules.multiscan.urlbert_detector.predict_url",
+        lambda _url: (_ for _ in ()).throw(RuntimeError("URLBERT unavailable")),
+    )
     result = analyzer.analyze_url("https://example.org/account/verify")
+    assert result["url_models"]["url_tfidf_lr"]["phishing_score"] == 0.91
     assert result["scores"]["ml"] == 0.91
     # Existing evidence gate prevents a model score alone from producing high risk.
     assert result["label"] != "high_risk"
@@ -22,9 +27,13 @@ def test_url_model_is_used_as_a_supporting_signal(monkeypatch):
 
 def test_url_rules_only_fallback_when_url_model_missing(monkeypatch):
     monkeypatch.setattr(ml, "predict_url_proba", lambda _url: None)
+    monkeypatch.setattr(
+        "app.modules.multiscan.urlbert_detector.predict_url",
+        lambda _url: (_ for _ in ()).throw(RuntimeError("URLBERT unavailable")),
+    )
     result = analyzer.analyze_url("https://example.org/")
     assert result["scores"]["ml"] is None
-    assert any("URL ML model" in item for item in result["missing_evidence"])
+    assert any("URL TF-IDF model" in item for item in result["missing_evidence"])
 
 
 def test_screenshot_model_is_selected_when_available(monkeypatch):

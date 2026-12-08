@@ -71,7 +71,13 @@ export default function Scanner() {
         <form onSubmit={submitText} className="card mb-6 space-y-3">
           <label htmlFor="content" className="text-sm text-slate-400">{t.hint}</label>
           <textarea id="content" className="input font-mono text-sm" rows={t.rows} value={value} required maxLength={t.max} onChange={(e) => setValue(e.target.value)} />
-          <button className="btn-primary" disabled={busy || !value.trim()}>{busy ? "Analysing…" : "Analyse"}</button>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-slate-500">{value.length.toLocaleString()} / {t.max.toLocaleString()} characters</span>
+            <div className="flex gap-2">
+              <button type="button" className="btn-ghost !py-2" disabled={busy || !value} onClick={() => { setValue(""); setResult(null); setError(""); }}>Clear</button>
+              <button className="btn-primary" disabled={busy || !value.trim()}>{busy ? "Analysing…" : "Analyse"}</button>
+            </div>
+          </div>
         </form>); })()}
 
       {isFile && (
