@@ -35,7 +35,7 @@ flowchart LR
   R -. where configured .-> U[(Upstash Redis)]
 ```
 
-Vercel serves the Next.js frontend from the `frontend` directory. Render hosts the FastAPI application and ML inference APIs. Supabase is the persistent database. Upstash Redis is used only for caching, rate limiting or temporary data where its existing configuration is active.
+Vercel serves the Next.js frontend from the `frontend` directory. Render hosts the FastAPI application and ML inference APIs. Supabase is the persistent database. Upstash Redis is not currently consumed by the application.
 
 Render steps:
 1. Push the repository to GitHub.
@@ -43,10 +43,10 @@ Render steps:
 3. Create a Render Docker web service from the repository root.
 4. Set `ENVIRONMENT=production`, `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, and `CORS_ORIGINS`.
 5. Configure the Vercel project root as `frontend` so Vercel detects the Next.js application.
-6. Set `VITE_API_BASE_URL` in Vercel to the public Render origin. Next.js maps this existing deployment variable into the browser-safe API base URL during build.
+6. Set `NEXT_PUBLIC_API_BASE_URL` in Vercel to the public Render origin. Next.js exposes this URL to the browser during build; it must not contain credentials.
 7. Configure the Vercel frontend origin as the Render CORS origin.
 
-Keep database, Redis and application secrets on Render only. Never expose service-role keys or Redis credentials in Vercel environment variables that are prefixed for browser use.
+Keep database, Redis and application secrets on Render only. Never expose service-role keys or Redis credentials in Vercel environment variables that are prefixed for browser use. Setting `REDIS_URL` alone does not enable Redis-backed rate limiting or caching; the current rate limiter remains per-process in memory.
 
 ## 4. Backup and recovery
 - Backup: `.\scripts\backup.ps1` creates `backups\cyberquence-<time>.dump` (PostgreSQL custom format).
