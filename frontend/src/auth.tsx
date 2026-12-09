@@ -1,9 +1,12 @@
+"use client";
+
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { api, TokenResponse, User } from "./api";
 
 interface AuthCtx {
   user: User | null;
   loading: boolean;
+  updateUser: (user: User) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, full_name: string, password: string, accept_terms: boolean) => Promise<void>;
   logout: () => void;
@@ -28,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthCtx = {
     user,
     loading,
+    updateUser: (nextUser) => setUser(nextUser),
     login: async (email, password) =>
       finish(await api<TokenResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) })),
     register: async (email, full_name, password, accept_terms) =>

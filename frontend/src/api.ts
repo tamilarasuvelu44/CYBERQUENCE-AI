@@ -10,7 +10,7 @@ export interface TokenResponse {
   user: User;
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
 function apiUrl(path: string): string {
   return `${API_BASE_URL}/api${path}`;
@@ -61,10 +61,29 @@ export async function upload<T>(path: string, file: File): Promise<T> {
   return parse<T>(res);
 }
 
-/** Download a JSON response as a file (used for the privacy export). */
+/** Download an API response as a file. */
 export async function download(path: string, filename: string): Promise<void> {
-  const res = await fetch(`/api${path}`, { credentials: "same-origin" });
-  if (!res.ok) throw new Error(`Download failed (${res.status})`);
+  const res = await fetchWithTimeout(apiUrl(path), { credentials: "include" });
+  if (!res.ok) {
+    let message = `Download failed (${res.status})`;
+    if (res.headers.get("content-type")?.includes("application/json")) {
+      const body: unknown = await res.json();
+      if (typeof body === "object" && body !== null && "detail" in body) {
+        const detail = body.detail;
+        if (typeof detail === "string") {
+          message = detail;
+        } else if (Array.isArray(detail)) {
+          const messages = detail.flatMap((item) => (
+            typeof item === "object" && item !== null && "msg" in item && typeof item.msg === "string"
+              ? [item.msg]
+              : []
+          ));
+          if (messages.length > 0) message = messages.join("; ");
+        }
+      }
+    }
+    throw new Error(message);
+  }
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;

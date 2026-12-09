@@ -9,7 +9,7 @@ from . import ml
 from .email_parser import header_indicators, parse_email
 from .indicators import Indicator, noisy_or
 from .rules import find_urls, run_rules
-from .url_features import url_indicators
+from .url_features import is_official_domain, url_indicators
 
 HIGH, SUSPICIOUS = 0.55, 0.30
 DISAGREE = 0.50
@@ -339,6 +339,17 @@ def analyze_url(url: str) -> dict:
         missing,
         features,
     )
+
+    # A known official domain must not be promoted to a threat verdict solely
+    # because a statistical model disagrees with the offline allowlist.
+    if not inds and is_official_domain(f["registrable_domain"]):
+        res.update(
+            label="low_risk",
+            risk_score=0.0,
+            confidence="low",
+            summary="No strong warning signs were found on this locally recognized official-domain pattern. This does not prove the page or domain is genuine.",
+            notes=[],
+        )
 
     # Expose individual model results for explainability.
     res["url_models"] = {

@@ -1,46 +1,54 @@
 import { LABELS, ScanResult } from "../types";
+import { StatusBadge } from "./ui";
 
 export default function ResultCard({ r }: { r: ScanResult }) {
-  const l = LABELS[r.label];
+  const label = LABELS[r.label];
+  const variant = r.label === "high_risk" ? "critical"
+    : r.label === "suspicious" ? "warning"
+      : r.label === "low_risk" ? "success" : "neutral";
   const pct = r.risk_score === null ? 0 : Math.round(r.risk_score * 100);
   return (
-    <section className="card space-y-5" aria-live="polite">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${l.cls}`}>{l.text}</span>
-        <span className="text-sm text-slate-400">
-          Confidence: <b className="text-slate-200">{r.confidence}</b> <span className="text-xs">(qualitative, not calibrated)</span>
-        </span>
+    <section className="card scanner-result-card" aria-live="polite">
+      <div className="scanner-result-topline">
+        <StatusBadge variant={variant}>{label.text}</StatusBadge>
+        <p className="scanner-result-confidence">
+          Confidence: <strong>{r.confidence}</strong> <span>(qualitative, not calibrated)</span>
+        </p>
       </div>
 
-      <p className="text-slate-200">{r.summary}</p>
+      <p className="scanner-result-summary">{r.summary}</p>
 
       {r.risk_score !== null && (
-        <div>
-          <div className="mb-1 flex justify-between text-xs text-slate-400">
-            <span>Risk score</span><span>{pct}%</span>
+        <div className="scanner-risk-score">
+          <div className="scanner-risk-label">
+            <span>Risk score</span><span className="tabular-nums">{pct}%</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full rounded-full bg-gradient-to-r from-cyan-glow to-violet-glow" style={{ width: `${pct}%` }} />
+          <div className="scanner-risk-track" role="progressbar" aria-label="Risk score" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${pct} percent risk score`}>
+            <div className="scanner-risk-fill" style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Rules: {r.scores.rules?.toFixed(2) ?? "–"} · ML: {r.scores.ml === null ? "not used" : r.scores.ml.toFixed(2)}
-          </p>
+          <p className="scanner-risk-help">A triage signal, not a probability.</p>
         </div>
       )}
 
-      {r.notes.map((n) => <p key={n} className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">{n}</p>)}
+      <p className="scanner-model-scores">
+        {r.scores.rules === null && r.scores.ml === null
+          ? "No component scores were returned for this result."
+          : `Rules: ${r.scores.rules?.toFixed(2) ?? "not reported"} / ML: ${r.scores.ml === null ? "not used" : r.scores.ml.toFixed(2)}`}
+      </p>
+
+      {r.notes.map((note) => <p key={note} className="scanner-result-note">{note}</p>)}
 
       {r.indicators.length > 0 && (
-        <div>
-          <h3 className="mb-2 font-semibold">Observed evidence</h3>
-          <ul className="space-y-2">
-            {r.indicators.map((i, idx) => (
-              <li key={i.id + idx} className="rounded-lg border border-white/10 p-3 text-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span>{i.description}</span>
-                  <span className="shrink-0 text-xs text-slate-500">{i.strong ? "strong · " : ""}{i.category}</span>
+        <div className="scanner-result-section">
+          <h3>Observed evidence</h3>
+          <ul className="scanner-evidence-list">
+            {r.indicators.map((indicator, idx) => (
+              <li key={indicator.id + idx} className="scanner-evidence-item">
+                <div className="scanner-evidence-heading">
+                  <span>{indicator.description}</span>
+                  <span className="scanner-evidence-category">{indicator.strong ? "Strong - " : ""}{indicator.category}</span>
                 </div>
-                <code className="mt-1 block break-all text-xs text-cyan-glow">{i.evidence}</code>
+                <code>{indicator.evidence}</code>
               </li>
             ))}
           </ul>
@@ -48,17 +56,19 @@ export default function ResultCard({ r }: { r: ScanResult }) {
       )}
 
       {r.inferences.length > 0 && (
-        <div>
-          <h3 className="mb-2 font-semibold">Inferences <span className="text-xs font-normal text-slate-500">(interpretation, not verified fact)</span></h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">{r.inferences.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="scanner-result-section">
+          <h3>Inferences <span>(interpretation, not verified fact)</span></h3>
+          <ul className="scanner-result-list">{r.inferences.map((inference) => <li key={inference}>{inference}</li>)}</ul>
         </div>
       )}
 
-      <div>
-        <h3 className="mb-2 font-semibold">What is missing</h3>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-400">{r.missing_evidence.map((t) => <li key={t}>{t}</li>)}</ul>
+      <div className="scanner-result-section">
+        <h3>What is missing</h3>
+        {r.missing_evidence.length > 0
+          ? <ul className="scanner-result-list">{r.missing_evidence.map((item) => <li key={item}>{item}</li>)}</ul>
+          : <p className="scanner-result-muted">No additional missing evidence was reported.</p>}
       </div>
-      <p className="text-xs text-slate-500">{r.limitations.join(" ")} Engine: {r.model_version}.</p>
+      <p className="scanner-result-limitations">{r.limitations.join(" ")} Engine: {r.model_version}.</p>
     </section>
   );
 }

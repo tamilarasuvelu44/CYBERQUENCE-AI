@@ -103,6 +103,10 @@ BRANDS: dict[str, set[str]] = {
     "instagram": {"instagram.com"},
     "whatsapp": {"whatsapp.com", "whatsapp.net"},
 }
+
+def is_official_domain(registrable_domain: str) -> bool:
+    """Return whether a registrable domain is in the tool's short, local allowlist."""
+    return any(registrable_domain in domains for domains in BRANDS.values())
 _HOMOGLYPH = str.maketrans({"0": "o", "1": "l", "3": "e", "5": "s", "$": "s"})
 _IPV4 = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 
