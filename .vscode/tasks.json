@@ -3,11 +3,15 @@
   "tasks": [
     {
       "label": "Start Backend",
-      "type": "shell",
-      "command": ".\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
-      "options": {
-        "cwd": "${workspaceFolder}\\backend"
-      },
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\start-backend.ps1"
+      ],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
@@ -21,18 +25,22 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "Uvicorn running on|Started reloader process",
-          "endsPattern": "Application startup complete"
+          "beginsPattern": "Checking backend port|Starting backend|Started reloader process",
+          "endsPattern": "Application startup complete|Backend is already healthy on port 8000"
         }
       }
     },
     {
       "label": "Start Frontend",
-      "type": "shell",
-      "command": "npm run dev",
-      "options": {
-        "cwd": "${workspaceFolder}\\frontend"
-      },
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\start-frontend.ps1"
+      ],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
@@ -40,14 +48,14 @@
         "group": "cyberquence"
       },
       "problemMatcher": {
-        "owner": "vite",
+        "owner": "nextjs",
         "pattern": {
           "regexp": "^$"
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "vite|VITE",
-          "endsPattern": "Local:\\s+http://localhost"
+          "beginsPattern": "Checking frontend port|Starting frontend|Next\\.js",
+          "endsPattern": "Local:\\s+http://(?:localhost|127\\.0\\.0\\.1):5173|Frontend is already responding on port 5173"
         }
       }
     },
