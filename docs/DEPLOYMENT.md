@@ -39,14 +39,22 @@ Vercel serves the Next.js frontend from the `frontend` directory. Render hosts t
 
 Render steps:
 1. Push the repository to GitHub.
-2. Create a Supabase PostgreSQL database and use its connection URL for `DATABASE_URL`.
+2. Create a Supabase PostgreSQL database. Set `DATABASE_URL` to the transaction pooler URL (port 6543) and `DIRECT_URL` to the session pooler URL (port 5432) for migrations.
 3. Create a Render Docker web service from the repository root.
-4. Set `ENVIRONMENT=production`, `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, and `CORS_ORIGINS`.
+4. Set `ENVIRONMENT=production`, `SECRET_KEY`, `DATABASE_URL`, `DIRECT_URL`, `ALLOWED_HOSTS`, and `CORS_ORIGINS`.
 5. Configure the Vercel project root as `frontend` so Vercel detects the Next.js application.
 6. Set `NEXT_PUBLIC_API_BASE_URL` in Vercel to the public Render origin. Next.js exposes this URL to the browser during build; it must not contain credentials.
 7. Configure the Vercel frontend origin as the Render CORS origin.
 
 Keep database, Redis and application secrets on Render only. Never expose service-role keys or Redis credentials in Vercel environment variables that are prefixed for browser use. Setting `REDIS_URL` alone does not enable Redis-backed rate limiting or caching; the current rate limiter remains per-process in memory.
+
+### Prisma in the Next.js frontend
+
+The frontend has a Prisma 7 client scaffold for future server-side Next.js data access. The existing FastAPI backend continues to use SQLAlchemy; no models have been introspected or migrated for Prisma yet.
+
+1. Copy `frontend/.env.example` to `frontend/.env.local` and replace `[YOUR-PASSWORD]` with the Supabase database password. URL-encode special characters.
+2. Set `DATABASE_URL` to the transaction pooler URL and `DIRECT_URL` to the session pooler URL. In Vercel, add both as server-only environment variables; never prefix them with `NEXT_PUBLIC_`.
+3. From `frontend`, run `pnpm prisma:db-pull` to introspect the existing database before adding Prisma models or migrations.
 
 ## 4. Backup and recovery
 - Backup: `.\scripts\backup.ps1` creates `backups\cyberquence-<time>.dump` (PostgreSQL custom format).

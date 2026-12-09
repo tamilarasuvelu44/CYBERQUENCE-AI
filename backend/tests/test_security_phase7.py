@@ -131,3 +131,13 @@ def test_docs_hidden_only_in_production_flag_exists():
     assert s.database_url.startswith("postgresql+psycopg://") and s.secure_cookies and not s.create_tables
     with pytest.raises(RuntimeError):
         Settings(environment="production").check_production_ready()
+
+
+def test_direct_database_url_is_normalised_and_used_for_migrations():
+    from app.config import Settings
+    s = Settings(
+        database_url="postgres://app:secret@pooler.example.com:6543/app",
+        direct_url="postgres://app:secret@pooler.example.com:5432/app",
+    )
+    assert s.database_url.startswith("postgresql+psycopg://")
+    assert s.migration_database_url.endswith(":5432/app")

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     environment: str = "development"  # development | production
     secret_key: str = DEV_KEY
     database_url: str = "sqlite:///./cyberquence.db"
+    direct_url: str = ""
     access_token_minutes: int = 60
     cors_origins: str = "http://localhost:5173"
     algorithm: str = "HS256"
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     frontend_dist: str = ""  # folder with the built React app (set in Docker)
     log_level: str = "INFO"
 
-    @field_validator("database_url")
+    @field_validator("database_url", "direct_url")
     @classmethod
     def normalise_db_url(cls, v: str) -> str:
         # Render/Heroku style URLs -> SQLAlchemy + psycopg 3
@@ -34,6 +35,10 @@ class Settings(BaseSettings):
             if v.startswith(prefix):
                 return "postgresql+psycopg://" + v[len(prefix) :]
         return v
+
+    @property
+    def migration_database_url(self) -> str:
+        return self.direct_url or self.database_url
 
     @property
     def is_prod(self) -> bool:

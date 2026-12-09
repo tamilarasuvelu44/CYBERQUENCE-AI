@@ -5,17 +5,23 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev --webpack -p 5173",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "prisma generate && tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:db-pull": "prisma db pull"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@vercel/analytics": "1.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dotenv": "^18.0.10",
     "lucide-react": "^1.16.0",
     "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "^19",
     "react-dom": "^19",
     "recharts": "^2.15.0",
@@ -26,9 +32,11 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3"
   }

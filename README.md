@@ -31,7 +31,7 @@ The supported architecture is:
 - Supabase: persistent application database
 - Upstash Redis: caching and temporary/rate-limiting data where configured
 
-Set `NEXT_PUBLIC_API_BASE_URL` in Vercel to the public Render API origin. Set `DATABASE_URL` on Render to the Supabase PostgreSQL connection URL and `CORS_ORIGINS` to the Vercel frontend origin. Secrets and service-role credentials belong only on the backend. Upstash Redis is not currently consumed by the application; adding its URL to an env file alone does not connect it. No deployment claim is made until the services are tested end-to-end.
+Set `NEXT_PUBLIC_API_BASE_URL` in Vercel to the public Render API origin. Set `DATABASE_URL` on Render to the Supabase transaction-pool URL and `DIRECT_URL` to the session-pool URL for migrations. Set `CORS_ORIGINS` to the Vercel frontend origin. Secrets and service-role credentials belong only on the backend. Upstash Redis is not currently consumed by the application; adding its URL to an env file alone does not connect it. No deployment claim is made until the services are tested end-to-end.
 
 ## Where each module lives
 | Module | Code |
