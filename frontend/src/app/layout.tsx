@@ -11,7 +11,7 @@ const ibmPlex = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'CYBERQUENCE AI — Think Ahead. Detect Threats.',
+  title: 'CYBERQUENCE AI — Defend Your Digital Universe',
   description:
     'Analyze suspicious URLs, messages and screenshots with CYBERQUENCE AI threat detection.',
   icons: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#080d18',
+  themeColor: '#090909',
 }
 
 export default function RootLayout({
