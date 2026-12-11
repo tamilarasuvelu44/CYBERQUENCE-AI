@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     audit_retention_days: int = 365
     frontend_dist: str = ""  # folder with the built React app (set in Docker)
     log_level: str = "INFO"
+    upstash_redis_rest_url: str = ""
+    upstash_redis_rest_token: str = ""
+    redis_url: str = ""
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
+    cloudflare_ai_model: str = "@cf/meta/llama-3.1-8b-instruct"
 
     @field_validator("database_url", "direct_url")
     @classmethod

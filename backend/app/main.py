@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .config import settings
 from .database import Base, SessionLocal, engine
+from .integrations import integration_status, upstash
 from .limiter import limiter
 from .logging_config import setup_logging
 from .maintenance import purge_loop
@@ -90,20 +91,44 @@ async def request_pipeline(request: Request, call_next):
     ):
         response = JSONResponse({"detail": "Request too large"}, status_code=413)
     else:
-        try:
-            response = await call_next(request)
-        except Exception:
-            log.exception(
-                "unhandled error",
-                extra={
-                    "request_id": rid,
-                    "method": request.method,
-                    "path": request.url.path,
-                },
+        throttled = False
+        if upstash.configured and request.method == "POST":
+            forwarded = request.headers.get("x-forwarded-for", "")
+            ip = (
+                forwarded.split(",", 1)[0].strip()
+                if forwarded
+                else (request.client.host if request.client else "unknown")
             )
-            response = JSONResponse(
-                {"detail": "Internal server error", "request_id": rid}, status_code=500
-            )
+            minute = int(time.time()) // 60
+            if request.url.path.startswith("/api/analyze/"):
+                key = f"cyberquence:rate:analyze:{ip}:{minute}"
+                allowed = upstash.fixed_window(key, 30, 60)
+            elif request.url.path.startswith("/api/extract/"):
+                key = f"cyberquence:rate:extract:{ip}:{minute}"
+                allowed = upstash.fixed_window(key, 10, 60)
+            else:
+                allowed = True
+            if not allowed:
+                response = JSONResponse(
+                    {"detail": "Too many requests"},
+                    status_code=429,
+                )
+                throttled = True
+        if not throttled:
+            try:
+                response = await call_next(request)
+            except Exception:
+                log.exception(
+                    "unhandled error",
+                    extra={
+                        "request_id": rid,
+                        "method": request.method,
+                        "path": request.url.path,
+                    },
+                )
+                response = JSONResponse(
+                    {"detail": "Internal server error", "request_id": rid}, status_code=500
+                )
     is_api = request.url.path.startswith("/api")
     is_docs = request.url.path in ("/docs", "/openapi.json")
     response.headers["X-Request-ID"] = rid
@@ -134,7 +159,12 @@ async def request_pipeline(request: Request, call_next):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "phase": 7, "includes": "phases 1-7"}
+    return {
+        "status": "ok",
+        "phase": 7,
+        "includes": "phases 1-7",
+        "integrations": integration_status(),
+    }
 
 
 @app.get("/api/health/ready")

@@ -129,6 +129,10 @@ class PrivacyOut(PrivacyIn):
     retention_options: list[int] = [7, 30, 90, 365]
 
 
+class CloudConsentIn(BaseModel):
+    granted: bool
+
+
 class DeleteAccountIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
     confirm: Literal["DELETE"]

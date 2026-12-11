@@ -2,9 +2,19 @@
 until a provider is implemented and configured, the feature reports itself as unavailable."""
 
 import os
+import hashlib
+import json
+import logging
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from typing import Any, Protocol
+from urllib.parse import urlsplit
+
+import httpx
+
+from ..config import settings
+
+logger = logging.getLogger("cyberquence.integrations")
 
 
 @dataclass(frozen=True)
@@ -30,6 +40,131 @@ class InferenceBackend(Protocol):
     def classify(self, text: str) -> float | None: ...
 
 
+class UpstashREST:
+    def __init__(self) -> None:
+        self.url = (
+            settings.upstash_redis_rest_url or settings.redis_url
+        ).rstrip("/")
+        self.token = settings.upstash_redis_rest_token
+
+    @property
+    def configured(self) -> bool:
+        return bool(
+            self.url.startswith(("https://", "http://"))
+            and self.token
+        )
+
+    def _command(self, *parts: str) -> Any | None:
+        if not self.configured:
+            return None
+        try:
+            with httpx.Client(timeout=3.0) as client:
+                response = client.post(
+                    self.url,
+                    headers={
+                        "Authorization": f"Bearer {self.token}",
+                        "Content-Type": "application/json",
+                    },
+                    json=list(parts),
+                )
+                response.raise_for_status()
+                body = response.json()
+                if body.get("error"):
+                    logger.warning("Upstash command returned an error")
+                    return None
+                return body.get("result")
+        except Exception:
+            logger.exception("Upstash REST request failed")
+            return None
+
+    def get(self, key: str) -> Any | None:
+        result = self._command("GET", key)
+        if not isinstance(result, str):
+            return None
+        try:
+            return json.loads(result)
+        except json.JSONDecodeError:
+            return None
+
+    def setex(self, key: str, ttl_seconds: int, value: Any) -> bool:
+        result = self._command(
+            "SET",
+            key,
+            json.dumps(value, separators=(",", ":")),
+            "EX",
+            str(ttl_seconds),
+        )
+        return result == "OK"
+
+    def fixed_window(
+        self,
+        key: str,
+        limit: int,
+        window_seconds: int,
+    ) -> bool:
+        count = self._command("INCR", key)
+        if not isinstance(count, int):
+            return True
+        if count == 1:
+            self._command("EXPIRE", key, str(window_seconds))
+        return count <= limit
+
+
+def public_url_cache_key(url: str) -> str | None:
+    if "@" in url:
+        return None
+    parsed = urlsplit(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None
+    if parsed.query:
+        return None
+    canonical = f"{parsed.scheme.lower()}://{parsed.hostname.lower()}"
+    if parsed.port:
+        canonical += f":{parsed.port}"
+    canonical += parsed.path or "/"
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return f"cyberquence:url-analysis:{digest}"
+
+
+def cloudflare_text_analysis(text: str) -> dict[str, Any] | None:
+    if not settings.cloudflare_account_id or not settings.cloudflare_api_token:
+        return None
+    endpoint = (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        f"{settings.cloudflare_account_id}/ai/run/{settings.cloudflare_ai_model}"
+    )
+    prompt = (
+        "Analyze the following text only for cybersecurity scam indicators. "
+        "Do not claim that a URL or file is verified safe. Return a compact JSON "
+        "object with keys: suspicious (boolean), risk (low|medium|high), "
+        "reasons (array of strings), confidence (low|medium|high).\n\n"
+        f"Text:\n{text[:4000]}"
+    )
+    try:
+        with httpx.Client(timeout=8.0) as client:
+            response = client.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {settings.cloudflare_api_token}",
+                    "Content-Type": "application/json",
+                },
+                json={"messages": [{"role": "user", "content": prompt}]},
+            )
+            response.raise_for_status()
+            body = response.json()
+            if not body.get("success"):
+                logger.warning("Cloudflare Workers AI returned success=false")
+                return None
+            result = body.get("result")
+            return result if isinstance(result, dict) else None
+    except Exception:
+        logger.exception("Cloudflare Workers AI request failed")
+        return None
+
+
+upstash = UpstashREST()
+
+
 def threat_intel_providers() -> list[ThreatIntelProvider]:
     """No provider is implemented in this version. To add one (for example a reputation API that requires a key and
     user consent), implement ThreatIntelProvider, read its key from an environment variable, and return it here.
@@ -46,9 +181,17 @@ def integration_status() -> dict:
             "note": "No provider implemented. All verdicts are offline heuristics, never external verification.",
         },
         "cloud_inference": {
-            "available": False,
-            "active_backend": "local-cpu (scikit-learn)",
-            "note": "Optional cloud inference adapter is an interface only; nothing is sent to any cloud AI service.",
-            "requested": os.getenv("INFERENCE_BACKEND", "local"),
+            "available": bool(
+                settings.cloudflare_account_id
+                and settings.cloudflare_api_token
+            ),
+            "active_backend": "cloudflare-workers-ai",
+            "note": "Cloud inference is used only after explicit cloud_storage consent.",
+            "requested": os.getenv("INFERENCE_BACKEND", "cloudflare"),
+        },
+        "upstash": {
+            "available": upstash.configured,
+            "caching": "URL analysis only; URLs with query parameters or credentials are excluded",
+            "rate_limiting": "Shared fixed window where configured",
         },
     }

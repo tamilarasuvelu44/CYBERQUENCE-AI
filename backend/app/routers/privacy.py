@@ -6,8 +6,8 @@ from ..audit import audit
 from ..database import get_db
 from ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user
 from ..limiter import limiter
-from ..models import Analysis, AuditEvent, Entity, TrustedContact, User
-from ..schemas import DeleteAccountIn, PrivacyIn, PrivacyOut
+from ..models import Analysis, AuditEvent, ConsentRecord, Entity, TrustedContact, User, utcnow
+from ..schemas import CloudConsentIn, DeleteAccountIn, PrivacyIn, PrivacyOut
 from ..security import verify_password
 
 router = APIRouter(prefix="/api/privacy", tags=["privacy"])
@@ -39,6 +39,33 @@ def set_privacy(
     return PrivacyOut(
         retention_days=user.retention_days, save_history=user.save_history
     )
+
+
+@router.put("/consent/cloud-storage")
+def set_cloud_consent(
+    request: Request,
+    data: CloudConsentIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    db.add(
+        ConsentRecord(
+            user_id=user.id,
+            purpose="cloud_storage",
+            granted=data.granted,
+            policy_version="1.0",
+            created_at=utcnow(),
+        )
+    )
+    db.commit()
+    audit(
+        db,
+        "cloud_consent_updated",
+        user.id,
+        request,
+        f"granted={data.granted}",
+    )
+    return {"granted": data.granted}
 
 
 @router.get("/export")

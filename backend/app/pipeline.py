@@ -11,15 +11,18 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .audit import audit
+from .config import settings
 from .models import (
     Analysis,
     AnalysisEntity,
+    ConsentRecord,
     DismissedLink,
     Entity,
     TrustedContact,
     User,
     utcnow,
 )
+from .integrations import cloudflare_text_analysis
 from .modules.consequence.assess import assess, health_context
 from .modules.identity.entities import extract_amounts, extract_entities
 from .modules.identity.graph import (
@@ -119,6 +122,19 @@ def find_chain(db: Session, user: User, analysis_id: str) -> dict | None:
     return next(
         (c for c in chains_for(db, user) if analysis_id in c["event_ids"]), None
     )
+
+
+def _cloudflare_consent(db: Session, user: User) -> bool:
+    consent = db.scalars(
+        select(ConsentRecord)
+        .where(
+            ConsentRecord.user_id == user.id,
+            ConsentRecord.purpose == "cloud_storage",
+        )
+        .order_by(ConsentRecord.created_at.desc())
+        .limit(1)
+    ).first()
+    return bool(consent and consent.granted)
 
 
 def cleanup_orphans(db: Session, user_id: int | None = None) -> None:
@@ -232,6 +248,18 @@ def run_scan(
             language,
             extra_indicators=extra,
         )
+
+    if kind in ("text", "email") and _cloudflare_consent(db, user):
+        cloud_result = cloudflare_text_analysis(text)
+        if cloud_result is not None:
+            result["cloudflare_ai"] = {
+                "provider": "cloudflare-workers-ai",
+                "model": settings.cloudflare_ai_model,
+                "analysis": cloud_result,
+            }
+            result["model_version"] = (
+                result["model_version"][:60] + " + cloudflare-workers-ai"
+            )[:80]
 
     facts = {
         "amounts_inr": extract_amounts(text),

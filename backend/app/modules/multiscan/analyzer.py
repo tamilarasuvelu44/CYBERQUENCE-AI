@@ -5,6 +5,7 @@ Design rules (from the project brief):
   * 'unable_to_determine' is a real outcome."""
 import logging
 logger = logging.getLogger("cyberquence.multiscan")
+from ...integrations import public_url_cache_key, upstash
 from . import ml
 from .email_parser import header_indicators, parse_email
 from .indicators import Indicator, noisy_or
@@ -268,6 +269,12 @@ def analyze_url(url: str) -> dict:
     if f is None:
         return _unable("url", "this does not look like a valid URL.")
 
+    cache_key = public_url_cache_key(url)
+    if cache_key:
+        cached = upstash.get(cache_key)
+        if isinstance(cached, dict):
+            return cached
+
     missing = []
 
     # Existing TF-IDF + Logistic Regression model
@@ -387,6 +394,9 @@ def analyze_url(url: str) -> dict:
         "Offline analysis only: the page content, certificate "
         "and domain age were not checked."
     )
+
+    if cache_key:
+        upstash.setex(cache_key, 300, res)
 
     return res
 
