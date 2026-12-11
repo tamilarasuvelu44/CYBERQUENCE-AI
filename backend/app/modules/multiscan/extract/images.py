@@ -11,6 +11,23 @@ MAX_PIXELS = 25_000_000  # guard against decompression bombs
 OCR_MAX_SIDE = 1800  # downscale big screenshots: faster on a CPU laptop
 _ocr = None
 _ocr_error: str | None = None
+_ocr_issue: str | None = None
+
+
+def _set_ocr_failure(exc: Exception) -> None:
+    global _ocr_error, _ocr_issue
+    detail = str(exc).lower()
+    _ocr_issue = (
+        "dependency_missing" if "no module named" in detail else
+        "libgomp_missing" if "libgomp" in detail else
+        "native_runtime_missing" if "dll load failed" in detail or "cannot open shared object" in detail else
+        "runtime_import_failed"
+    )
+    _ocr_error = (
+        "OCR engine is unavailable. Install backend/requirements-ocr.txt. "
+        "On Windows, install the Microsoft Visual C++ 2015–2022 x64 runtime, then restart the backend."
+    )
+    logger.error("OCR engine unavailable: %s", _ocr_issue)
 
 
 def decode_image(data: bytes):
@@ -86,10 +103,7 @@ def run_ocr(arr) -> tuple[str, float | None, str]:
             _ocr = RapidOCR()
     except (ImportError, OSError) as exc:
         logger.exception("OCR runtime could not be loaded")
-        _ocr_error = (
-            "OCR engine is unavailable. Install backend/requirements-ocr.txt. "
-            "On Windows, install the Microsoft Visual C++ 2015–2022 x64 runtime, then restart the backend."
-        )
+        _set_ocr_failure(exc)
         raise UploadError(
             _ocr_error,
             503,
@@ -123,14 +137,20 @@ def run_ocr(arr) -> tuple[str, float | None, str]:
 
 @lru_cache(maxsize=1)
 def ocr_available() -> bool:
-    global _ocr_error
+    global _ocr_issue
     try:
         import onnxruntime  # noqa: F401
         from rapidocr_onnxruntime import RapidOCR  # noqa: F401
         return True
-    except (ImportError, OSError):
-        _ocr_error = (
-            "OCR engine is unavailable. Install backend/requirements-ocr.txt. "
-            "On Windows, install the Microsoft Visual C++ 2015–2022 x64 runtime, then restart the backend."
-        )
+    except (ImportError, OSError) as exc:
+        _set_ocr_failure(exc)
         return False
+
+
+def ocr_status() -> dict[str, str | bool]:
+    available = ocr_available()
+    return {
+        "available": available,
+        "engine": "rapidocr-onnxruntime",
+        "reason": "ready" if available else (_ocr_issue or "runtime_unavailable"),
+    }

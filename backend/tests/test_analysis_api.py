@@ -85,7 +85,7 @@ def test_combined_ocr_report_runs_real_fusion_pipeline(client, monkeypatch):
 def test_ocr_report_requires_auth_and_reports_ocr_availability(client):
     assert client.post("/api/ocr/analyze", files={"file": ("a.png", b"x")}).status_code == 401
     health = client.get("/api/health").json()
-    assert "ocr" in health and "available" in health["ocr"] and "models" in health
+    assert "ocr" in health and "available" in health["ocr"] and "reason" in health["ocr"] and "models" in health
 
 
 def test_assistant_returns_identified_rule_fallback_with_scan_context(client, monkeypatch):
