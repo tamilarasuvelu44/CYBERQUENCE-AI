@@ -30,7 +30,7 @@
 - No malware-scanning integration (only an extension point is documented); no isolated worker for risky files.
 - Notification preferences: there is no notification system, so no such setting exists.
 - "Potential organisational impact" is not assessed (single-user tool).
-- Tesseract is not used; OCR is RapidOCR (pip-installable on Windows).
+- Tesseract is not used; OCR is RapidOCR. Its model files ship in the Python package; Windows also needs the Microsoft Visual C++ runtime used by ONNX Runtime.
 - No frontend tests and no end-to-end browser tests have been written.
 - No penetration test or third-party audit has been done. No automated dependency/vulnerability scan has been run.
 - Extraction (OCR/PDF/audio) runs inside the API container, not in a separate sandbox.

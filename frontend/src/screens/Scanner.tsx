@@ -168,6 +168,13 @@ export default function Scanner() {
     try {
       const report = await upload<OcrReport>("/extract/ocr/analyze", file);
       setOcrReport(report);
+      window.dispatchEvent(new CustomEvent("cyberquence:scan-context", { detail: {
+        label: report.threat_type,
+        risk_score: report.risk_score,
+        summary: report.explanation.slice(0, 1200),
+        evidence: (report.detected_urls.length ? report.detected_urls : report.suspicious_keywords).slice(0, 5),
+        recommendations: report.recommendations.slice(0, 5),
+      } }));
       if (report.analysis) setResult(report.analysis);
       setValue(report.extracted_text);
     } catch (requestError) { setError(messageFor(requestError)); }

@@ -165,8 +165,27 @@ class AssistantMessage(BaseModel):
         return value
 
 
+class AssistantScanContext(BaseModel):
+    label: str = Field(max_length=40)
+    risk_score: float | None = Field(default=None, ge=0, le=1)
+    summary: str = Field(max_length=1200)
+    evidence: list[str] = Field(default_factory=list, max_length=5)
+    recommendations: list[str] = Field(default_factory=list, max_length=5)
+
+    @field_validator("summary")
+    @classmethod
+    def bound_summary(cls, value: str) -> str:
+        return value[:1200]
+
+    @field_validator("evidence", "recommendations")
+    @classmethod
+    def bound_items(cls, values: list[str]) -> list[str]:
+        return [value[:300] for value in values[:5]]
+
+
 class AssistantChatIn(BaseModel):
     messages: list[AssistantMessage] = Field(min_length=1, max_length=10)
+    scan_context: AssistantScanContext | None = None
 
     @model_validator(mode="after")
     def user_turn_last(self):

@@ -41,6 +41,14 @@ def test_sniff_by_content_not_name():
     assert sniff(b"MZ\x90\x00 this is an exe") is None
 
 
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "WEBP"])
+def test_supported_image_signatures(fmt):
+    from PIL import Image
+    data = io.BytesIO()
+    Image.new("RGB", (64, 48), "white").save(data, fmt)
+    assert validate_upload(data.getvalue(), "image").fmt == ("jpeg" if fmt == "JPEG" else fmt.lower())
+
+
 def test_validate_rejects_wrong_empty_and_oversize():
     with pytest.raises(UploadError) as e:
         validate_upload(b"MZ\x90\x00" * 100, "image")
@@ -77,14 +85,16 @@ def test_image_decode_ok_and_corrupt():
 
 
 def test_rapidocr_reads_rendered_scam_screenshot():
-    pytest.importorskip("rapidocr_onnxruntime")
+    try:
+        import onnxruntime  # noqa: F401
+        from rapidocr_onnxruntime import RapidOCR  # noqa: F401
+    except ImportError as exc:
+        pytest.skip(f"ONNX Runtime native runtime is unavailable on this machine: {exc}")
     from PIL import Image, ImageDraw, ImageFont
     buf = io.BytesIO()
     image = Image.new("RGB", (1200, 360), "white")
     draw = ImageDraw.Draw(image)
-    import os
-    font_path = r"C:\Windows\Fonts\arial.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    font = ImageFont.truetype(font_path, 48)
+    font = ImageFont.load_default(size=48)
     draw.text((40, 40), "URGENT: Verify your account now", fill="black", font=font)
     draw.text((40, 125), "Share your OTP to avoid suspension", fill="black", font=font)
     draw.text((40, 210), "https://secure-login.example.com", fill="black", font=font)

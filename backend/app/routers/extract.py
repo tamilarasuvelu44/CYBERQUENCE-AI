@@ -68,13 +68,20 @@ def analyze_ocr_image(
                 "MEDIUM" if label == "suspicious" else
                 "LOW" if label == "low_risk" else "UNDETERMINED")
         indicators = result.get("indicators", [])
-        urls = list(dict.fromkeys(re.findall(r"(?:https?://|www\.)[^\s<>\"']+", combined, re.I) + qr))[:8]
+        urls = list(dict.fromkeys(
+            [item.get("url", "") for item in result.get("urls", []) if item.get("url")]
+            + re.findall(r"(?:https?://|www\.)[^\s<>\"']+", combined, re.I) + qr
+        ))[:8]
         keywords = list(dict.fromkeys(
             word for word in ("otp", "one-time", "password", "verify", "urgent", "suspended",
                               "payment", "transfer", "prize", "refund", "account", "click")
             if re.search(rf"\b{re.escape(word)}\b", combined, re.I)
         ))
-        recommendations = result.get("safety", {}).get("actions", [])
+        recommendations = [
+            str(item.get("text", "")).strip() if isinstance(item, dict) else str(item).strip()
+            for item in result.get("safety", {}).get("actions", [])
+        ]
+        recommendations = [item for item in recommendations if item]
         if not recommendations:
             recommendations = ["Verify the sender through a known official channel.",
                                "Do not open links or share passwords, OTPs, or payment details."]
@@ -87,7 +94,10 @@ def analyze_ocr_image(
         return OcrAnalysisOut(
             success=True, ocr_status="completed", ocr_engine=engine,
             extracted_text=combined, detected_urls=urls, suspicious_keywords=keywords,
-            threat_type=label, risk_level=risk, risk_score=score,
+            threat_type=", ".join(dict.fromkeys(
+                str(item.get("category", "")) for item in indicators if item.get("category")
+            )) or label.replace("_", " "),
+            risk_level=risk, risk_score=score,
             confidence=result.get("confidence", "low"), explanation=explanation,
             recommendations=recommendations, processing_time_seconds=round(time.perf_counter() - started, 3),
             truncated=len(text) > 20_000, analysis=_analysis_out(row, saved),

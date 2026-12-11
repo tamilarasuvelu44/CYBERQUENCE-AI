@@ -7,6 +7,7 @@ import "./AssistantDock.css";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Consent = { granted: boolean };
+type ScanContext = { label: string; risk_score: number | null; summary: string; evidence: string[]; recommendations: string[] };
 
 export function AssistantDock() {
   const { user, loading } = useAuth();
@@ -17,6 +18,7 @@ export function AssistantDock() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [provider, setProvider] = useState("");
+  const [scanContext, setScanContext] = useState<ScanContext | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,6 +30,11 @@ export function AssistantDock() {
     return () => { active = false; };
   }, [user]);
   useEffect(() => { if (open) end.current?.scrollIntoView({ behavior: "smooth" }); }, [open, messages, busy]);
+  useEffect(() => {
+    const receive = (event: Event) => setScanContext((event as CustomEvent<ScanContext>).detail);
+    window.addEventListener("cyberquence:scan-context", receive);
+    return () => window.removeEventListener("cyberquence:scan-context", receive);
+  }, []);
 
   async function setCloudConsent(granted: boolean) {
     setError("");
@@ -44,10 +51,10 @@ export function AssistantDock() {
     const next = [...messages, { role: "user" as const, content }].slice(-10);
     setMessages(next); setDraft(""); setBusy(true); setError("");
     try {
-      const result = await api<{ reply: string; model: string }>("/assistant/chat", { method: "POST", body: JSON.stringify({ messages: next }) });
+      const result = await api<{ reply: string; model: string; fallback?: boolean }>("/assistant/chat", { method: "POST", body: JSON.stringify({ messages: next, scan_context: scanContext }) });
       const assistantMessage: Message = { role: "assistant", content: result.reply };
       setMessages((current) => [...current, assistantMessage].slice(-20));
-      setProvider(result.model);
+      setProvider(result.fallback ? `Rule-based fallback · ${result.model}` : result.model);
     } catch (e) {
       setMessages((current) => current.filter((m, i) => !(i === current.length - 1 && m.role === "user")));
       setDraft(content); setError(e instanceof Error ? e.message : "Assistant request failed.");

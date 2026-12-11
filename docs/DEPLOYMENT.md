@@ -9,7 +9,9 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"      # paste as SEC
 # choose any POSTGRES_PASSWORD in .env
 docker compose up --build
 ```
-Open http://localhost:8000 . Docker Desktop on 8 GB RAM is fine for this (Postgres + one Python container); keep `INSTALL_MULTIMODAL=false` unless you need OCR/speech inside Docker (adds roughly 1 GB).
+Open http://localhost:8000 . Docker Desktop on 8 GB RAM is fine for this (Postgres + one Python container). The Docker image always installs the CPU RapidOCR engine for screenshots; `INSTALL_MULTIMODAL=true` additionally installs the larger speech transcription dependencies.
+
+For a native Windows backend, run `pip install -r requirements-ocr.txt` in the active backend virtual environment and install the [Microsoft Visual C++ 2015–2022 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170), which ONNX Runtime requires. Then restart FastAPI. Confirm `/api/health` reports `ocr.available: true`.
 
 Make yourself admin (after registering in the browser):
 ```powershell

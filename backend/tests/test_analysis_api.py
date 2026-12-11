@@ -1,7 +1,3 @@
-import os
-
-os.environ["DATABASE_URL"] = "sqlite:///./test_cyberquence.db"
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -90,6 +86,58 @@ def test_ocr_report_requires_auth_and_reports_ocr_availability(client):
     assert client.post("/api/ocr/analyze", files={"file": ("a.png", b"x")}).status_code == 401
     health = client.get("/api/health").json()
     assert "ocr" in health and "available" in health["ocr"] and "models" in health
+
+
+def test_assistant_returns_identified_rule_fallback_with_scan_context(client, monkeypatch):
+    from app.routers import assistant
+    h = signup(client, "assistant-fallback@example.com")
+    assert client.put("/api/privacy/consent/cloud-ai", headers=h, json={"granted": True}).status_code == 200
+    monkeypatch.setattr(assistant, "cloudflare_chat_completion", lambda _messages: None)
+    response = client.post("/api/assistant/chat", headers=h, json={
+        "messages": [{"role": "user", "content": "Why was my screenshot report suspicious?"}],
+        "scan_context": {
+            "label": "suspicious", "risk_score": 0.42,
+            "summary": "Some warning signs found.",
+            "evidence": ["OTP request", "https://example.test/login"],
+            "recommendations": ["Verify using the official app."],
+        },
+    })
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["fallback"] is True and body["provider"] == "local-rule-fallback"
+    assert "42%" in body["reply"] and "OTP request" in body["reply"]
+
+
+def test_assistant_returns_configured_ai_reply(client, monkeypatch):
+    from app.routers import assistant
+    h = signup(client, "assistant-ai@example.com")
+    assert client.put("/api/privacy/consent/cloud-ai", headers=h, json={"granted": True}).status_code == 200
+    monkeypatch.setattr(assistant, "cloudflare_chat_completion", lambda _messages: {
+        "content": "Use the official app and do not share your code.", "model": "test-model"
+    })
+    response = client.post("/api/assistant/chat", headers=h, json={
+        "messages": [{"role": "user", "content": "Should I send my OTP?"}]
+    })
+    assert response.status_code == 200, response.text
+    assert response.json()["provider"] == "cloudflare-workers-ai"
+    assert response.json()["fallback"] is False
+
+
+def test_combined_ocr_returns_no_text_without_a_verdict(client, monkeypatch):
+    from app.routers import extract
+    from PIL import Image
+    import io
+    h = signup(client, "ocr-empty@example.com")
+    image = io.BytesIO()
+    Image.new("RGB", (32, 32), "white").save(image, "PNG")
+    monkeypatch.setattr(extract.images, "decode_image", lambda _data: object())
+    monkeypatch.setattr(extract.images, "read_qr", lambda _arr: [])
+    monkeypatch.setattr(extract.images, "run_ocr", lambda _arr: ("", None, "rapidocr"))
+    response = client.post("/api/ocr/analyze", headers=h, files={"file": ("blank.png", image.getvalue(), "image/png")})
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["ocr_status"] == "no_text"
+    assert report["risk_level"] == "UNDETERMINED" and report["risk_score"] is None
 
 
 def test_multimodal_analysis_saved_and_flags_whitelisted(client):

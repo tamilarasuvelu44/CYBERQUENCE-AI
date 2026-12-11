@@ -162,6 +162,7 @@ async def request_pipeline(request: Request, call_next):
 def health():
     from .modules.multiscan import ml
     from .modules.multiscan.extract.images import ocr_available
+    model_status = ml.status()
 
     return {
         "status": "ok",
@@ -169,7 +170,13 @@ def health():
         "includes": "phases 1-7",
         "integrations": integration_status(),
         "ocr": {"available": ocr_available(), "engine": "rapidocr-onnxruntime"},
-        "models": ml.status(),
+        "models": {
+            "message": bool(model_status.get("message", {}).get("loaded")),
+            "url": bool(model_status.get("url", {}).get("loaded")),
+            "urlbert": bool(model_status.get("urlbert", {}).get("loaded")),
+            "screenshot": bool(model_status.get("screenshot", {}).get("loaded")),
+            "version": model_status.get("model_version", "none"),
+        },
     }
 
 

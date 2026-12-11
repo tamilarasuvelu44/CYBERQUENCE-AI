@@ -2,6 +2,7 @@
 
 import io
 import logging
+from functools import lru_cache
 
 from .validation import UploadError
 
@@ -9,6 +10,7 @@ logger = logging.getLogger("cyberquence.extract")
 MAX_PIXELS = 25_000_000  # guard against decompression bombs
 OCR_MAX_SIDE = 1800  # downscale big screenshots: faster on a CPU laptop
 _ocr = None
+_ocr_error: str | None = None
 
 
 def decode_image(data: bytes):
@@ -55,8 +57,6 @@ def read_qr(arr) -> list[str]:
 def _ocr_candidates(arr):
     """Keep the original and add conservative contrast/sharpen variants for small text."""
     import cv2
-    import numpy as np
-
     bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
@@ -76,23 +76,38 @@ def _ocr_candidates(arr):
 
 def run_ocr(arr) -> tuple[str, float | None, str]:
     """Return (text, mean confidence 0..1, engine). Raises UploadError(503) if the engine is not installed."""
-    global _ocr
+    global _ocr, _ocr_error
+    if _ocr_error:
+        raise UploadError(_ocr_error, 503)
     try:
         if _ocr is None:
             from rapidocr_onnxruntime import RapidOCR
 
             _ocr = RapidOCR()
-    except ImportError:
-        raise UploadError(
-            "OCR engine not installed. Install requirements-ocr.txt; it is included in the production Docker image.",
-            503,
+    except (ImportError, OSError) as exc:
+        logger.exception("OCR runtime could not be loaded")
+        _ocr_error = (
+            "OCR engine is unavailable. Install backend/requirements-ocr.txt. "
+            "On Windows, install the Microsoft Visual C++ 2015–2022 x64 runtime, then restart the backend."
         )
-    candidates = _ocr_candidates(arr)
+        raise UploadError(
+            _ocr_error,
+            503,
+        ) from exc
+    try:
+        candidates = _ocr_candidates(arr)
+    except Exception as exc:
+        logger.exception("OCR image preprocessing failed")
+        raise UploadError("OCR could not preprocess this image.", 422) from exc
     best_text = ""
     best_confidence = None
     best_score = -1.0
     for candidate in candidates:
-        result, _ = _ocr(candidate)
+        try:
+            result, _ = _ocr(candidate)
+        except Exception as exc:
+            logger.exception("OCR inference failed")
+            raise UploadError("OCR inference failed. Check that the CPU OCR runtime is installed correctly.", 503) from exc
         if not result:
             continue
         text = "\n".join(str(line[1]).strip() for line in result if len(line) > 1 and str(line[1]).strip())
@@ -106,6 +121,16 @@ def run_ocr(arr) -> tuple[str, float | None, str]:
     return best_text, best_confidence, "rapidocr"
 
 
+@lru_cache(maxsize=1)
 def ocr_available() -> bool:
-    import importlib.util
-    return importlib.util.find_spec("rapidocr_onnxruntime") is not None
+    global _ocr_error
+    try:
+        import onnxruntime  # noqa: F401
+        from rapidocr_onnxruntime import RapidOCR  # noqa: F401
+        return True
+    except (ImportError, OSError):
+        _ocr_error = (
+            "OCR engine is unavailable. Install backend/requirements-ocr.txt. "
+            "On Windows, install the Microsoft Visual C++ 2015–2022 x64 runtime, then restart the backend."
+        )
+        return False
