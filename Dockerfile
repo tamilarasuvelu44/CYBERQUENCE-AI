@@ -4,6 +4,8 @@ WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
 COPY backend/requirements.txt backend/requirements-multimodal.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/requirements-transformer.txt ./
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-transformer.txt
 ARG INSTALL_MULTIMODAL=false
 RUN if [ "$INSTALL_MULTIMODAL" = "true" ]; then pip install --no-cache-dir -r requirements-multimodal.txt; fi
 COPY backend/ .

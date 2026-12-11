@@ -143,7 +143,7 @@ def status() -> dict:
     except Exception:
         logger.exception("Could not inspect URLBERT status")
         urlbert_info = {
-            "model": "URLBERT-Tiny-v4",
+            "model": "URLBERT-Tiny-v6 (PhiUSIIL phishing head)",
             "available": False,
             "loaded": False,
             "path": None,
@@ -156,7 +156,7 @@ def status() -> dict:
     ]
 
     if urlbert_info["available"]:
-        versions.append("urlbert-tiny-v4")
+        versions.append("urlbert-tiny-v6-phiusiil")
 
     return {
         "message": {

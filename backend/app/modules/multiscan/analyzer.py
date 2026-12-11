@@ -280,11 +280,6 @@ def analyze_url(url: str) -> dict:
     # Existing TF-IDF + Logistic Regression model
     legacy_ml_prob = ml.predict_url_proba(url)
 
-    if legacy_ml_prob is None:
-        missing.append(
-            "The existing URL TF-IDF model is not loaded."
-        )
-
     # New pretrained URLBERT model
     urlbert_result = None
     urlbert_prob = None
@@ -300,9 +295,9 @@ def analyze_url(url: str) -> dict:
     except Exception:
         logger.exception("URLBERT prediction failed")
 
+    if legacy_ml_prob is None and urlbert_result is None:
         missing.append(
-            "The pretrained URLBERT model was unavailable; "
-            "its prediction was excluded."
+            "The URL TF-IDF model and pretrained URLBERT model were unavailable."
         )
 
     # Combine available model predictions.
@@ -368,7 +363,7 @@ def analyze_url(url: str) -> dict:
                 else None
             ),
         },
-        "urlbert_tiny_v4": {
+        "urlbert_tiny_v6_phiusiil": {
             "available": urlbert_result is not None,
             "prediction": urlbert_result,
         },
@@ -383,7 +378,7 @@ def analyze_url(url: str) -> dict:
     }
 
     if urlbert_result is not None:
-        res["model_version"] += " + URLBERT-Tiny-v4"
+        res["model_version"] += " + URLBERT-Tiny-v6-PhiUSIIL"
 
     res["missing_evidence"] = [
         m for m in res["missing_evidence"]
