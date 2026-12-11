@@ -252,9 +252,10 @@ def run_scan(
     if kind in ("text", "email") and _cloudflare_consent(db, user):
         cloud_result = cloudflare_text_analysis(text)
         if cloud_result is not None:
+            actual_model = cloud_result.pop("_model", settings.cloudflare_ai_model)
             result["cloudflare_ai"] = {
                 "provider": "cloudflare-workers-ai",
-                "model": settings.cloudflare_ai_model,
+                "model": actual_model,
                 "analysis": cloud_result,
             }
             result["model_version"] = (

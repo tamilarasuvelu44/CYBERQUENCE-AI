@@ -129,10 +129,6 @@ def public_url_cache_key(url: str) -> str | None:
 def cloudflare_text_analysis(text: str) -> dict[str, Any] | None:
     if not settings.cloudflare_account_id or not settings.cloudflare_api_token:
         return None
-    endpoint = (
-        "https://api.cloudflare.com/client/v4/accounts/"
-        f"{settings.cloudflare_account_id}/ai/run/{settings.cloudflare_ai_model}"
-    )
     prompt = (
         "Analyze the following text only for cybersecurity scam indicators. "
         "Do not claim that a URL or file is verified safe. Return a compact JSON "
@@ -140,26 +136,43 @@ def cloudflare_text_analysis(text: str) -> dict[str, Any] | None:
         "reasons (array of strings), confidence (low|medium|high).\n\n"
         f"Text:\n{text[:4000]}"
     )
-    try:
-        with httpx.Client(timeout=8.0) as client:
-            response = client.post(
-                endpoint,
-                headers={
-                    "Authorization": f"Bearer {settings.cloudflare_api_token}",
-                    "Content-Type": "application/json",
-                },
-                json={"messages": [{"role": "user", "content": prompt}]},
-            )
-            response.raise_for_status()
-            body = response.json()
-            if not body.get("success"):
-                logger.warning("Cloudflare Workers AI returned success=false")
-                return None
-            result = body.get("result")
-            return result if isinstance(result, dict) else None
-    except Exception:
-        logger.exception("Cloudflare Workers AI request failed")
-        return None
+    models = [
+        settings.cloudflare_ai_model,
+        "@cf/meta/llama-3.1-8b-instruct",
+    ]
+    for model in dict.fromkeys(m for m in models if m):
+        endpoint = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{settings.cloudflare_account_id}/ai/run/{model}"
+        )
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                response = client.post(
+                    endpoint,
+                    headers={
+                        "Authorization": f"Bearer {settings.cloudflare_api_token}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"messages": [{"role": "user", "content": prompt}]},
+                )
+                if response.status_code in (403, 404):
+                    logger.warning(
+                        "Cloudflare model unavailable; trying fallback",
+                        extra={"model": model, "status": response.status_code},
+                    )
+                    continue
+                response.raise_for_status()
+                body = response.json()
+                if not body.get("success"):
+                    logger.warning("Cloudflare Workers AI returned success=false")
+                    continue
+                result = body.get("result")
+                if isinstance(result, dict):
+                    result["_model"] = model
+                    return result
+        except Exception:
+            logger.exception("Cloudflare Workers AI request failed")
+    return None
 
 
 upstash = UpstashREST()
