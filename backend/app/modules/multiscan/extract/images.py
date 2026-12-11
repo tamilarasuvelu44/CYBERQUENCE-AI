@@ -62,7 +62,7 @@ def run_ocr(arr) -> tuple[str, float | None, str]:
             _ocr = RapidOCR()
     except ImportError:
         raise UploadError(
-            "OCR engine not installed. Run: pip install -r requirements-multimodal.txt",
+            "OCR engine not installed. Install requirements-ocr.txt; it is included in the production Docker image.",
             503,
         )
     result, _ = _ocr(arr)

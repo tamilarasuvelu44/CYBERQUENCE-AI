@@ -133,6 +133,34 @@ class CloudConsentIn(BaseModel):
     granted: bool
 
 
+class AssistantMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("content")
+    @classmethod
+    def non_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Message cannot be blank")
+        return value
+
+
+class AssistantChatIn(BaseModel):
+    messages: list[AssistantMessage] = Field(min_length=1, max_length=10)
+
+    @model_validator(mode="after")
+    def user_turn_last(self):
+        if self.messages[-1].role != "user":
+            raise ValueError("The latest chat message must be from the user")
+        if any(
+            left.role == right.role
+            for left, right in zip(self.messages, self.messages[1:])
+        ):
+            raise ValueError("Chat messages must alternate between user and assistant")
+        return self
+
+
 class DeleteAccountIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
     confirm: Literal["DELETE"]

@@ -175,6 +175,44 @@ def cloudflare_text_analysis(text: str) -> dict[str, Any] | None:
     return None
 
 
+def cloudflare_chat_completion(messages: list[dict[str, str]]) -> dict[str, Any] | None:
+    """Return a Workers AI chat completion, or None when the provider is unavailable."""
+    if not settings.cloudflare_account_id or not settings.cloudflare_api_token:
+        return None
+
+    endpoint = (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        f"{settings.cloudflare_account_id}/ai/v1/chat/completions"
+    )
+    for model in dict.fromkeys(
+        m for m in (settings.cloudflare_ai_model, "@cf/meta/llama-3.1-8b-instruct") if m
+    ):
+        try:
+            with httpx.Client(timeout=18.0) as client:
+                response = client.post(
+                    endpoint,
+                    headers={
+                        "Authorization": f"Bearer {settings.cloudflare_api_token}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"model": model, "messages": messages, "max_tokens": 500},
+                )
+                if response.status_code in (403, 404):
+                    logger.warning(
+                        "Cloudflare chat model unavailable; trying fallback",
+                        extra={"model": model, "status": response.status_code},
+                    )
+                    continue
+                response.raise_for_status()
+                body = response.json()
+                content = body.get("choices", [{}])[0].get("message", {}).get("content")
+                if isinstance(content, str) and content.strip():
+                    return {"content": content.strip(), "model": model}
+        except Exception:
+            logger.exception("Cloudflare Workers AI chat request failed")
+    return None
+
+
 upstash = UpstashREST()
 
 

@@ -46,6 +46,7 @@ export default function Layout({ children, dashboard = false }: { children: Reac
             <nav className="app-nav" aria-label="Main">
               <NavLink to="/dashboard" className={link}>Overview</NavLink>
               <NavLink to="/scan" className={link}>Scanner</NavLink>
+              <NavLink to="/assistant" className={link}>AI assistant</NavLink>
               <NavLink to="/history" className={link}>History</NavLink>
               <NavLink to="/chains" className={link}>Threat chains</NavLink>
               <NavLink to="/identity" className={link}>Identity graph</NavLink>
@@ -66,6 +67,7 @@ export default function Layout({ children, dashboard = false }: { children: Reac
             <nav aria-label="Security console">
               <NavLink to="/dashboard" end className={dashboardLink}>Overview</NavLink>
               <NavLink to="/scan" className={dashboardLink}>Scanner</NavLink>
+              <NavLink to="/assistant" className={dashboardLink}>AI assistant</NavLink>
               <NavLink to="/history" className={dashboardLink}>Scan history</NavLink>
               <NavLink to="/chains" className={dashboardLink}>Threat chains</NavLink>
               <NavLink to="/identity" className={dashboardLink}>Identity graph</NavLink>

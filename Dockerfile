@@ -2,8 +2,9 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ENVIRONMENT=production
 WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
-COPY backend/requirements.txt backend/requirements-multimodal.txt ./
+COPY backend/requirements.txt backend/requirements-ocr.txt backend/requirements-multimodal.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements-ocr.txt
 COPY backend/requirements-transformer.txt ./
 RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-transformer.txt
 ARG INSTALL_MULTIMODAL=false

@@ -68,6 +68,43 @@ def set_cloud_consent(
     return {"granted": data.granted}
 
 
+@router.get("/consent/cloud-ai")
+def get_cloud_ai_consent(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    consent = db.scalars(
+        select(ConsentRecord)
+        .where(
+            ConsentRecord.user_id == user.id,
+            ConsentRecord.purpose == "cloud_ai",
+        )
+        .order_by(ConsentRecord.created_at.desc())
+        .limit(1)
+    ).first()
+    return {"granted": bool(consent and consent.granted)}
+
+
+@router.put("/consent/cloud-ai")
+def set_cloud_ai_consent(
+    request: Request,
+    data: CloudConsentIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    db.add(
+        ConsentRecord(
+            user_id=user.id,
+            purpose="cloud_ai",
+            granted=data.granted,
+            policy_version="1.0",
+            created_at=utcnow(),
+        )
+    )
+    db.commit()
+    audit(db, "assistant_cloud_consent_updated", user.id, request, f"granted={data.granted}")
+    return {"granted": data.granted}
+
+
 @router.get("/export")
 @limiter.limit("5/minute")
 def export_my_data(

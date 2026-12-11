@@ -24,6 +24,7 @@ from .routers import (
     account,
     admin,
     analyze,
+    assistant,
     auth,
     dashboard,
     extract,
@@ -184,6 +185,7 @@ def ready():
 for r in (
     auth,
     analyze,
+    assistant,
     extract,
     privacy,
     admin,
