@@ -84,12 +84,7 @@ def test_image_decode_ok_and_corrupt():
         images.decode_image(b"\x89PNG\r\n\x1a\n" + b"garbage" * 20)
 
 
-def test_rapidocr_reads_rendered_scam_screenshot():
-    try:
-        import onnxruntime  # noqa: F401
-        from rapidocr_onnxruntime import RapidOCR  # noqa: F401
-    except ImportError as exc:
-        pytest.skip(f"ONNX Runtime native runtime is unavailable on this machine: {exc}")
+def test_cpu_ocr_reads_rendered_scam_screenshot():
     from PIL import Image, ImageDraw, ImageFont
     buf = io.BytesIO()
     image = Image.new("RGB", (1200, 360), "white")
@@ -100,7 +95,7 @@ def test_rapidocr_reads_rendered_scam_screenshot():
     draw.text((40, 210), "https://secure-login.example.com", fill="black", font=font)
     image.save(buf, "PNG")
     text, confidence, engine = images.run_ocr(images.decode_image(buf.getvalue()))
-    assert engine == "rapidocr" and confidence is not None
+    assert engine in {"rapidocr", "tesserocr"} and confidence is not None
     assert "Verify" in text and "OTP" in text
 
 

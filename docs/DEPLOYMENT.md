@@ -11,7 +11,7 @@ docker compose up --build
 ```
 Open http://localhost:8000 . Docker Desktop on 8 GB RAM is fine for this (Postgres + one Python container). The Docker image always installs the CPU RapidOCR engine for screenshots; `INSTALL_MULTIMODAL=true` additionally installs the larger speech transcription dependencies.
 
-For a native Windows backend, run `pip install -r requirements-ocr.txt` in the active backend virtual environment and install the [Microsoft Visual C++ 2015–2022 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170), which ONNX Runtime requires. Then restart FastAPI. Confirm `/api/health` reports `ocr.available: true`.
+For a native Windows backend, run `pip install -r requirements-ocr.txt` in the active backend virtual environment and restart FastAPI. RapidOCR is preferred when ONNX Runtime loads; TesserOCR with bundled English data is used automatically when it does not. Confirm `/api/health` reports `ocr.available: true`.
 
 Make yourself admin (after registering in the browser):
 ```powershell

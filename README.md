@@ -10,7 +10,6 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install -r requirements-ocr.txt           # screenshot OCR and QR support
-# Windows: install the Microsoft Visual C++ 2015–2022 x64 runtime for ONNX Runtime.
 # Optional speech transcription has separate requirements:
 # pip install -r requirements-multimodal.txt
 copy .env.example .env
@@ -22,7 +21,7 @@ cd frontend
 pnpm install
 pnpm dev              # http://localhost:5173
 ```
-OCR models are included in the RapidOCR Python package; no separate model download is needed. Check `/api/health` for OCR and model availability. The one-step screenshot report endpoint is `POST /api/ocr/analyze` (authenticated multipart field `file`).
+RapidOCR is used when its native runtime is available; bundled TesserOCR and English data provide a CPU fallback, so Windows does not need a separate Visual C++ runtime install. Check `/api/health` for OCR engine availability. The one-step screenshot report endpoint is `POST /api/ocr/analyze` (authenticated multipart field `file`).
 Upgrading from an older zip: delete `backend\cyberquence.db` once (new columns/tables).
 Docker / cloud: see `docs/DEPLOYMENT.md`. Security status: `docs/SECURITY.md`. API: `docs/API.md`. Diagrams: `docs/ARCHITECTURE.md`.
 

@@ -7,12 +7,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
 COPY backend/requirements.txt backend/requirements-ocr.txt backend/requirements-multimodal.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 RUN pip install --no-cache-dir -r requirements-ocr.txt
-RUN python -c "import onnxruntime; from rapidocr_onnxruntime import RapidOCR; print('CPU OCR runtime ready:', onnxruntime.__version__)"
+RUN python -c "import tesserocr; print('Bundled CPU OCR fallback ready')"
 COPY backend/requirements-transformer.txt ./
 RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-transformer.txt
 ARG INSTALL_MULTIMODAL=false
 RUN if [ "$INSTALL_MULTIMODAL" = "true" ]; then pip install --no-cache-dir -r requirements-multimodal.txt; fi
 COPY backend/ .
+RUN python -c "from tesserocr import PyTessBaseAPI; api=PyTessBaseAPI(path='/app/models/tessdata', lang='eng'); api.End(); print('English OCR data ready')"
 RUN chown -R appuser:appuser /app
 USER appuser
 EXPOSE 8000
