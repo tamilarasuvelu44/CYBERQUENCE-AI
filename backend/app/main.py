@@ -160,11 +160,16 @@ async def request_pipeline(request: Request, call_next):
 
 @app.get("/api/health")
 def health():
+    from .modules.multiscan import ml
+    from .modules.multiscan.extract.images import ocr_available
+
     return {
         "status": "ok",
         "phase": 7,
         "includes": "phases 1-7",
         "integrations": integration_status(),
+        "ocr": {"available": ocr_available(), "engine": "rapidocr-onnxruntime"},
+        "models": ml.status(),
     }
 
 
@@ -196,6 +201,7 @@ for r in (
     account,
 ):
     app.include_router(r.router)
+app.include_router(extract.ocr_router)
 
 # Serve the built React app from the same origin (Docker/cloud). Registered last so /api/* always wins.
 _dist = Path(settings.frontend_dist) if settings.frontend_dist else None

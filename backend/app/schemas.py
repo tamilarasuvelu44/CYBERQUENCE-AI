@@ -74,6 +74,24 @@ class AnalysisOut(BaseModel):
     result: dict[str, Any]
 
 
+class OcrAnalysisOut(BaseModel):
+    success: bool
+    ocr_status: Literal["completed", "no_text"]
+    ocr_engine: str
+    extracted_text: str
+    detected_urls: list[str]
+    suspicious_keywords: list[str]
+    threat_type: str
+    risk_level: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL", "UNDETERMINED"]
+    risk_score: float | None
+    confidence: Literal["low", "medium", "high"]
+    explanation: str
+    recommendations: list[str]
+    processing_time_seconds: float
+    truncated: bool = False
+    analysis: AnalysisOut | None = None
+
+
 class HistoryItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -96,6 +114,7 @@ class ExtractOut(BaseModel):
     truncated: bool = False
     language: str | None = None
     engine: str = ""
+    processing_time_seconds: float | None = None
 
 
 class MultimodalIn(BaseModel):

@@ -3,10 +3,9 @@
 import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../auth";
-import { Providers } from "./providers";
 
 export function ProtectedPage({ children }: { children: ReactNode }) {
-  return <Providers><ProtectedContent>{children}</ProtectedContent></Providers>;
+  return <ProtectedContent>{children}</ProtectedContent>;
 }
 
 function ProtectedContent({ children }: { children: ReactNode }) {

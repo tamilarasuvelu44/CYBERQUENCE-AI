@@ -2,4 +2,5 @@
 # OCR and QR support needed by CYBERQUENCE AI screenshot processing.
 # Separate from speech recognition to keep the cloud image smaller.
 opencv-python-headless>=4.9,<5
+opencv-python>=4.9,<5
 rapidocr-onnxruntime>=1.3,<2

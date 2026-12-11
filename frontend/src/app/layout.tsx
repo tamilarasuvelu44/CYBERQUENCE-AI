@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+import { Providers } from './providers'
 
 const ibmPlex = localFont({
   src: '../../public/assets/fonts/ibm-plex-sans-latin.woff2',
@@ -31,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${ibmPlex.variable} bg-background`}>
       <body className="antialiased">
-        {children}
+        <Providers>{children}</Providers>
         {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>

@@ -8,11 +8,13 @@ import { Button, Card, PageHeader, StatusBadge } from "../components/ui";
 import ResultCard from "../components/ResultCard";
 import MultiScanWorkspace from "./MultiScanWorkspace";
 import { Analysis, Extraction, LABELS } from "../types";
+import { upload } from "../api";
 import { AnalysisPath, FileMode, analyzeContent, extractFile, isHttpUrl, validateSelectedFile } from "../scannerApi";
 import "./Scanner.css";
 
 type TextMode = "text" | "url" | "email";
 type Mode = TextMode | FileMode | "multi";
+type OcrReport = { ocr_status: string; ocr_engine: string; extracted_text: string; detected_urls: string[]; suspicious_keywords: string[]; threat_type: string; risk_level: string; risk_score: number | null; confidence: string; explanation: string; recommendations: string[]; processing_time_seconds: number; analysis: Analysis | null };
 
 const TEXT_MODES: Record<TextMode, {
   label: string;
@@ -117,6 +119,7 @@ export default function Scanner() {
   const urlRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [ocrReport, setOcrReport] = useState<OcrReport | null>(null);
 
   const textConfig = isTextMode(mode) ? TEXT_MODES[mode] : null;
   const fileMode = isFileMode(mode) ? mode : null;
@@ -138,6 +141,7 @@ export default function Scanner() {
     setFile(null);
     setExtraction(null);
     setResult(null);
+    setOcrReport(null);
     setError("");
     setFieldError("");
     setFileError("");
@@ -147,6 +151,7 @@ export default function Scanner() {
   async function runAnalysis(action: () => Promise<Analysis>) {
     setError("");
     setResult(null);
+    setOcrReport(null);
     setBusy(true);
     try {
       setResult(await action());
@@ -155,6 +160,18 @@ export default function Scanner() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function analyzeScreenshot() {
+    if (!file || mode !== "image") return;
+    setBusy(true); setError(""); setResult(null); setOcrReport(null); setExtraction(null);
+    try {
+      const report = await upload<OcrReport>("/extract/ocr/analyze", file);
+      setOcrReport(report);
+      if (report.analysis) setResult(report.analysis);
+      setValue(report.extracted_text);
+    } catch (requestError) { setError(messageFor(requestError)); }
+    finally { setBusy(false); }
   }
 
   function validateTextField() {
@@ -448,6 +465,7 @@ export default function Scanner() {
               />
               {error && <p className="scanner-form-error" role="alert">{error}</p>}
               <div className="scanner-form-actions">
+                {fileMode === "image" && <Button type="button" variant="secondary" disabled={busy || !file} onClick={() => void analyzeScreenshot()}>{busy ? "Analyzing screenshot…" : "Analyze screenshot and generate report"}</Button>}
                 <Button type="submit" disabled={busy || !file}>
                   {busy ? (fileMode === "image" ? "Reading screenshot..." : fileMode === "audio" ? "Transcribing audio..." : "Extracting content...") : extraction ? "Extract again" : fileMode === "image" ? "Read screenshot text" : "Extract content"}
                 </Button>
@@ -462,6 +480,17 @@ export default function Scanner() {
         )}
 
         {error && textConfig && <p className="scanner-form-error scanner-request-error" role="alert">{error}</p>}
+
+        {ocrReport && <Card className="scanner-extraction-card">
+          <div className="scanner-card-heading"><div><h2>Screenshot analysis report</h2><p>Findings are generated from OCR, QR decoding, and the existing threat analysis pipeline.</p></div><StatusBadge variant={ocrReport.risk_level === "CRITICAL" || ocrReport.risk_level === "HIGH" ? "critical" : ocrReport.risk_level === "MEDIUM" ? "warning" : "neutral"}>{ocrReport.risk_level}</StatusBadge></div>
+          <div className="scanner-extraction-meta"><span>OCR: {ocrReport.ocr_status}</span><span>Engine: {ocrReport.ocr_engine}</span><span>Processing: {ocrReport.processing_time_seconds.toFixed(2)}s</span><span>Confidence: {ocrReport.confidence}</span>{ocrReport.risk_score !== null && <span>Risk score: {(ocrReport.risk_score * 100).toFixed(0)}%</span>}</div>
+          <p>{ocrReport.explanation}</p>
+          {ocrReport.extracted_text && <><label className="scanner-field-label" htmlFor="ocr-report-text">Extracted text</label><textarea id="ocr-report-text" className="input scanner-textarea scanner-extracted-text" rows={7} readOnly value={ocrReport.extracted_text} /><Button variant="secondary" size="sm" onClick={() => void navigator.clipboard.writeText(ocrReport.extracted_text)}>Copy extracted text</Button></>}
+          {ocrReport.detected_urls.length > 0 && <div className="scanner-qr-content"><p>Detected URLs (not opened)</p><ul>{ocrReport.detected_urls.map((url) => <li key={url}><code>{url}</code></li>)}</ul></div>}
+          {ocrReport.suspicious_keywords.length > 0 && <p><strong>Observed keywords:</strong> {ocrReport.suspicious_keywords.join(", ")}</p>}
+          <h3>Recommended safety actions</h3><ul>{ocrReport.recommendations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+          {ocrReport.ocr_status === "no_text" && <p className="scanner-inline-warning">No readable text or QR content was found. That is not a safe verdict.</p>}
+        </Card>}
 
         {extraction && (
           <Card className="scanner-extraction-card">

@@ -52,6 +52,28 @@ def read_qr(arr) -> list[str]:
     return []
 
 
+def _ocr_candidates(arr):
+    """Keep the original and add conservative contrast/sharpen variants for small text."""
+    import cv2
+    import numpy as np
+
+    bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+    denoised = cv2.fastNlMeansDenoising(clahe, None, h=5, templateWindowSize=7, searchWindowSize=21)
+    sharpened = cv2.addWeighted(denoised, 1.5, cv2.GaussianBlur(denoised, (0, 0), 2), -0.5, 0)
+    thresholded = cv2.adaptiveThreshold(
+        sharpened, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 9
+    )
+    # RapidOCR accepts color or grayscale arrays; retain the original first so that
+    # preprocessing is only a supporting signal, never a replacement for source pixels.
+    return [
+        bgr,
+        cv2.cvtColor(sharpened, cv2.COLOR_GRAY2BGR),
+        cv2.cvtColor(thresholded, cv2.COLOR_GRAY2BGR),
+    ]
+
+
 def run_ocr(arr) -> tuple[str, float | None, str]:
     """Return (text, mean confidence 0..1, engine). Raises UploadError(503) if the engine is not installed."""
     global _ocr
@@ -65,9 +87,25 @@ def run_ocr(arr) -> tuple[str, float | None, str]:
             "OCR engine not installed. Install requirements-ocr.txt; it is included in the production Docker image.",
             503,
         )
-    result, _ = _ocr(arr)
-    if not result:
+    candidates = _ocr_candidates(arr)
+    best_text = ""
+    best_confidence = None
+    best_score = -1.0
+    for candidate in candidates:
+        result, _ = _ocr(candidate)
+        if not result:
+            continue
+        text = "\n".join(str(line[1]).strip() for line in result if len(line) > 1 and str(line[1]).strip())
+        confidences = [float(line[2]) for line in result if len(line) > 2]
+        confidence = sum(confidences) / len(confidences) if confidences else None
+        score = (sum(confidences) if confidences else 0.0) + min(len(text), 400) / 1000
+        if score > best_score:
+            best_text, best_confidence, best_score = text, confidence, score
+    if not best_text:
         return "", None, "rapidocr"
-    lines = [r[1] for r in result]
-    confs = [float(r[2]) for r in result]
-    return "\n".join(lines), sum(confs) / len(confs), "rapidocr"
+    return best_text, best_confidence, "rapidocr"
+
+
+def ocr_available() -> bool:
+    import importlib.util
+    return importlib.util.find_spec("rapidocr_onnxruntime") is not None

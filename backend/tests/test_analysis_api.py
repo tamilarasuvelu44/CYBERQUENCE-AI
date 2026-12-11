@@ -64,6 +64,34 @@ def test_upload_rejects_wrong_file_type_and_requires_login(client):
     assert client.post("/api/extract/pdf", headers=h, files={"file": ("a.pdf", b"")}).status_code in (400, 422)  # empty file
 
 
+def test_combined_ocr_report_runs_real_fusion_pipeline(client, monkeypatch):
+    from app.routers import extract
+    from PIL import Image
+    import io
+    h = signup(client, "ocr@example.com")
+    image = io.BytesIO()
+    Image.new("RGB", (40, 40), "white").save(image, "PNG")
+    monkeypatch.setattr(extract.images, "decode_image", lambda _data: object())
+    monkeypatch.setattr(extract.images, "read_qr", lambda _arr: [])
+    monkeypatch.setattr(extract.images, "run_ocr", lambda _arr: (
+        "Urgent: Share your OTP to verify your account at https://secure-login.example.com", .91, "rapidocr"
+    ))
+    response = client.post("/api/ocr/analyze", headers=h, files={"file": ("shot.png", image.getvalue(), "image/png")})
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["ocr_status"] == "completed"
+    assert report["ocr_engine"] == "rapidocr"
+    assert "OTP" in report["extracted_text"]
+    assert report["detected_urls"] and report["analysis"]["kind"] == "image"
+    assert report["risk_level"] in {"LOW", "MEDIUM", "HIGH", "CRITICAL", "UNDETERMINED"}
+
+
+def test_ocr_report_requires_auth_and_reports_ocr_availability(client):
+    assert client.post("/api/ocr/analyze", files={"file": ("a.png", b"x")}).status_code == 401
+    health = client.get("/api/health").json()
+    assert "ocr" in health and "available" in health["ocr"] and "models" in health
+
+
 def test_multimodal_analysis_saved_and_flags_whitelisted(client):
     h = signup(client, "a@example.com")
     body = {"source": "pdf", "text": "Please review this invoice.", "flags": ["pdf_javascript", "made_up"]}

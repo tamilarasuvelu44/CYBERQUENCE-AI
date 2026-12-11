@@ -76,6 +76,24 @@ def test_image_decode_ok_and_corrupt():
         images.decode_image(b"\x89PNG\r\n\x1a\n" + b"garbage" * 20)
 
 
+def test_rapidocr_reads_rendered_scam_screenshot():
+    pytest.importorskip("rapidocr_onnxruntime")
+    from PIL import Image, ImageDraw, ImageFont
+    buf = io.BytesIO()
+    image = Image.new("RGB", (1200, 360), "white")
+    draw = ImageDraw.Draw(image)
+    import os
+    font_path = r"C:\Windows\Fonts\arial.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    font = ImageFont.truetype(font_path, 48)
+    draw.text((40, 40), "URGENT: Verify your account now", fill="black", font=font)
+    draw.text((40, 125), "Share your OTP to avoid suspension", fill="black", font=font)
+    draw.text((40, 210), "https://secure-login.example.com", fill="black", font=font)
+    image.save(buf, "PNG")
+    text, confidence, engine = images.run_ocr(images.decode_image(buf.getvalue()))
+    assert engine == "rapidocr" and confidence is not None
+    assert "Verify" in text and "OTP" in text
+
+
 def test_decompression_bomb_guard(monkeypatch):
     monkeypatch.setattr(images, "MAX_PIXELS", 100)
     with pytest.raises(UploadError):

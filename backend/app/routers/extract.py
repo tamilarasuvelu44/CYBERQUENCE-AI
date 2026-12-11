@@ -1,11 +1,16 @@
-"""Step 1 of the multimodal flow: turn an uploaded file into REVIEWABLE text. Nothing is analysed or saved here,
-and the uploaded bytes are discarded as soon as the request ends."""
+"""Secure file extraction and OCR-backed screenshot analysis endpoints."""
 
+import re
+import time
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from sqlalchemy.orm import Session
 
+from ..database import get_db
 from ..deps import get_current_user
 from ..limiter import limiter
 from ..models import User
+from ..pipeline import run_scan
+from ..schemas import AnalysisOut, ExtractOut, OcrAnalysisOut
 from ..modules.multiscan.extract import audio, documents, images, pdfs
 from ..modules.multiscan.extract.validation import (
     LIMITS,
@@ -13,9 +18,82 @@ from ..modules.multiscan.extract.validation import (
     UploadError,
     validate_upload,
 )
-from ..schemas import ExtractOut
 
 router = APIRouter(prefix="/api/extract", tags=["extraction"])
+ocr_router = APIRouter(prefix="/api/ocr", tags=["OCR analysis"])
+
+
+def _analysis_out(row, saved: bool) -> AnalysisOut:
+    return AnalysisOut(saved=saved, id=row.id, kind=row.kind, label=row.label,
+                       risk_score=row.risk_score, created_at=row.created_at,
+                       result=row.result)
+
+
+@router.post("/ocr/analyze", response_model=OcrAnalysisOut)
+@ocr_router.post("/analyze", response_model=OcrAnalysisOut)
+@limiter.limit("5/minute")
+def analyze_ocr_image(
+    request: Request,
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """OCR an image then pass its real text and QR contents to the standard scan pipeline."""
+    started = time.perf_counter()
+    data = _read(request, file, "image")
+
+    def run():
+        validate_upload(data, "image")
+        arr = images.decode_image(data)
+        qr = images.read_qr(arr)
+        text, ocr_confidence, engine = images.run_ocr(arr)
+        combined = text[:20_000]
+        if not combined.strip() and not qr:
+            return OcrAnalysisOut(
+                success=True, ocr_status="no_text", ocr_engine=engine,
+                extracted_text="", detected_urls=[], suspicious_keywords=[],
+                threat_type="undetermined", risk_level="UNDETERMINED",
+                risk_score=None, confidence="low",
+                explanation="No readable text or QR content was found. This image was not classified as safe.",
+                recommendations=["Try a clearer screenshot with larger, sharper text."],
+                processing_time_seconds=round(time.perf_counter() - started, 3),
+            )
+        row, saved = run_scan(db, user, "image", combined, qr_urls=qr,
+                              ocr_confidence=ocr_confidence)
+        result = row.result or {}
+        label = result.get("label", "unable_to_determine")
+        score = result.get("risk_score")
+        risk = ("CRITICAL" if score is not None and score >= .85 else
+                "HIGH" if label == "high_risk" else
+                "MEDIUM" if label == "suspicious" else
+                "LOW" if label == "low_risk" else "UNDETERMINED")
+        indicators = result.get("indicators", [])
+        urls = list(dict.fromkeys(re.findall(r"(?:https?://|www\.)[^\s<>\"']+", combined, re.I) + qr))[:8]
+        keywords = list(dict.fromkeys(
+            word for word in ("otp", "one-time", "password", "verify", "urgent", "suspended",
+                              "payment", "transfer", "prize", "refund", "account", "click")
+            if re.search(rf"\b{re.escape(word)}\b", combined, re.I)
+        ))
+        recommendations = result.get("safety", {}).get("actions", [])
+        if not recommendations:
+            recommendations = ["Verify the sender through a known official channel.",
+                               "Do not open links or share passwords, OTPs, or payment details."]
+        explanation = result.get("summary", "Analysis completed.")
+        if indicators:
+            explanation += " Observed evidence: " + "; ".join(
+                str(i.get("description", i.get("evidence", ""))) for i in indicators[:4]
+                if i.get("description") or i.get("evidence")
+            )
+        return OcrAnalysisOut(
+            success=True, ocr_status="completed", ocr_engine=engine,
+            extracted_text=combined, detected_urls=urls, suspicious_keywords=keywords,
+            threat_type=label, risk_level=risk, risk_score=score,
+            confidence=result.get("confidence", "low"), explanation=explanation,
+            recommendations=recommendations, processing_time_seconds=round(time.perf_counter() - started, 3),
+            truncated=len(text) > 20_000, analysis=_analysis_out(row, saved),
+        )
+
+    return _guard(run)
 
 
 def _read(request: Request, file: UploadFile, family: str) -> bytes:
