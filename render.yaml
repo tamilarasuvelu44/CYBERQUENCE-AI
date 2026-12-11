@@ -20,6 +20,10 @@ services:
         sync: false
       - key: ALLOWED_HOSTS
         sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: CLOUDFLARE_ACCOUNT_ID

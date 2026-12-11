@@ -10,10 +10,8 @@ export interface TokenResponse {
   user: User;
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
-
 function apiUrl(path: string): string {
-  return `${API_BASE_URL}/api${path}`;
+  return `/api${path}`;
 }
 
 async function fetchWithTimeout(input: string, init: RequestInit = {}, timeoutMs = 45000): Promise<Response> {
