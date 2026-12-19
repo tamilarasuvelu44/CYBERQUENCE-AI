@@ -131,7 +131,7 @@ def _run_tesserocr(arr, candidates) -> tuple[str, float | None, str]:
     """CPU OCR fallback with bundled English trained data, independent of ONNX/MSVC."""
     if not _tesserocr_available():
         raise UploadError(
-            "OCR engine is unavailable. Reinstall backend/requirements-ocr.txt and verify the bundled English OCR data.",
+            "Screenshot OCR is unavailable on this server. Please retry later or use a clearer screenshot.",
             503,
         )
     try:
