@@ -154,8 +154,11 @@ def _run_tesserocr(arr, candidates) -> tuple[str, float | None, str]:
                     best_text, best_confidence, best_score = text, confidence, score
         return best_text, best_confidence, "tesserocr"
     except Exception as exc:
-        logger.exception("TesserOCR fallback failed")
-        raise UploadError("Screenshot OCR could not start. Reinstall backend/requirements-ocr.txt.", 503) from exc
+        logger.exception("TesserOCR failed while processing an image (%s)", type(exc).__name__)
+        raise UploadError(
+            "Screenshot OCR failed while reading this image. The service recorded the runtime error; please retry with a clearer screenshot.",
+            503,
+        ) from exc
 
 
 @lru_cache(maxsize=1)

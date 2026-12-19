@@ -1,5 +1,5 @@
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ENVIRONMENT=production
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ENVIRONMENT=production OMP_THREAD_LIMIT=1 OMP_NUM_THREADS=1
 WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
