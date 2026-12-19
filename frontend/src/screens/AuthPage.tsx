@@ -5,7 +5,7 @@ import { Link, Navigate, useNavigate } from "../routerCompat";
 import { useAuth } from "../auth";
 
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
-  const { user, login, register } = useAuth();
+  const { user, loading, login, register } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -15,6 +15,9 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [busy, setBusy] = useState(false);
   const isRegister = mode === "register";
 
+  if (loading) {
+    return <main className="flex min-h-screen items-center justify-center px-4 text-sm text-muted-foreground" role="status">Checking your session…</main>;
+  }
   if (user) return <Navigate to="/dashboard" replace />;
 
   async function onSubmit(e: FormEvent) {
